@@ -1,6 +1,7 @@
 "use client";
 
 import { TierBoard } from "@/components/TierBoard";
+import { ScenarioPlanner } from "@/components/ScenarioPlanner";
 import { WatchlistPanel } from "@/components/WatchlistPanel";
 import type { MergedPlayer } from "@/types/player";
 import {
@@ -87,17 +88,20 @@ export default function PreDraftBoardPage() {
           </p>
         )}
         {players && (
-          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
-            <TierBoard
-              players={players}
-              starredIds={starredIds}
-              onToggleStar={toggleStar}
-            />
-            <WatchlistPanel
-              players={players}
-              entries={watchlistEntries}
-              onToggleStar={toggleStar}
-            />
+          <div className="space-y-6">
+            <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+              <TierBoard
+                players={players}
+                starredIds={starredIds}
+                onToggleStar={toggleStar}
+              />
+              <WatchlistPanel
+                players={players}
+                entries={watchlistEntries}
+                onToggleStar={toggleStar}
+              />
+            </div>
+            <ScenarioPlanner players={players} teamCount={12} />
           </div>
         )}
       </div>
