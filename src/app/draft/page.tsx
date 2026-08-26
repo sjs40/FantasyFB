@@ -2,16 +2,25 @@
 
 import { useEffect, useState } from "react";
 import { DraftBoard } from "@/components/DraftBoard";
+import { OpponentTracker } from "@/components/OpponentTracker";
+import type { DraftPick } from "@/lib/espn/draft";
+import type { TeamInfo } from "@/lib/espn/league";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
 
 interface LeagueResponse {
   rosterSlots: RosterSlotCounts;
+  teams: TeamInfo[];
 }
+
+const POLL_INTERVAL_MS = 3_000;
 
 export default function DraftPage() {
   const [players, setPlayers] = useState<MergedPlayer[] | null>(null);
   const [rosterSlots, setRosterSlots] = useState<RosterSlotCounts | null>(null);
+  const [teams, setTeams] = useState<TeamInfo[]>([]);
+  const [livePicks, setLivePicks] = useState<DraftPick[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -33,6 +42,7 @@ export default function DraftPage() {
         if (!cancelled) {
           setPlayers(playersData);
           setRosterSlots(leagueData.rosterSlots);
+          setTeams(leagueData.teams);
         }
       } catch (loadError) {
         if (!cancelled) setError(String(loadError));
@@ -42,6 +52,31 @@ export default function DraftPage() {
     void load();
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function pollDraft() {
+      try {
+        const response = await fetch("/api/draft");
+        if (!response.ok) throw new Error(`${response.status}`);
+        const picks = (await response.json()) as DraftPick[];
+        if (!cancelled) {
+          setLivePicks(picks);
+          setSyncError(null);
+        }
+      } catch (pollError) {
+        if (!cancelled) setSyncError(String(pollError));
+      }
+    }
+
+    void pollDraft();
+    const intervalId = window.setInterval(() => void pollDraft(), POLL_INTERVAL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
     };
   }, []);
 
@@ -64,7 +99,15 @@ export default function DraftPage() {
         {!players || !rosterSlots ? (
           !error && <p className="rounded-lg border border-slate-800 bg-slate-900 p-4 text-slate-300">Loading draft board…</p>
         ) : (
-          <DraftBoard players={players} rosterSlots={rosterSlots} />
+          <div className="space-y-6">
+            <DraftBoard
+              players={players}
+              rosterSlots={rosterSlots}
+              livePicks={livePicks}
+              syncError={syncError}
+            />
+            <OpponentTracker players={players} teams={teams} livePicks={livePicks} />
+          </div>
         )}
       </div>
     </main>

@@ -1,52 +1,27 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { DraftPick } from "@/lib/espn/draft";
 import { detectRunAlerts, detectTierDepletion } from "@/lib/suggestions/runAlerts";
 import { scoreForNeed } from "@/lib/suggestions/needScore";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
 import { RunAlerts } from "./RunAlerts";
 
-const POLL_INTERVAL_MS = 5_000;
 const DEFAULT_TEAM_ID = 0;
 
 export function DraftBoard({
   players,
   rosterSlots,
+  livePicks,
+  syncError,
 }: {
   players: MergedPlayer[];
   rosterSlots: RosterSlotCounts;
+  livePicks: DraftPick[];
+  syncError: string | null;
 }) {
-  const [livePicks, setLivePicks] = useState<DraftPick[]>([]);
   const [manualDraftedIds, setManualDraftedIds] = useState<Set<number>>(new Set());
   const [myTeamId, setMyTeamId] = useState(DEFAULT_TEAM_ID);
-  const [syncError, setSyncError] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function poll() {
-      try {
-        const response = await fetch("/api/draft");
-        if (!response.ok) throw new Error(`${response.status}`);
-
-        const data = (await response.json()) as DraftPick[];
-        if (!cancelled) {
-          setLivePicks(data);
-          setSyncError(null);
-        }
-      } catch (error) {
-        if (!cancelled) setSyncError(String(error));
-      }
-    }
-
-    void poll();
-    const intervalId = window.setInterval(() => void poll(), POLL_INTERVAL_MS);
-    return () => {
-      cancelled = true;
-      window.clearInterval(intervalId);
-    };
-  }, []);
 
   const draftedIds = useMemo(() => {
     const ids = new Set<number>(

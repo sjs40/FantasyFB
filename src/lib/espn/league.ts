@@ -17,6 +17,12 @@ export interface LeagueSettings {
   seasonId: number;
   teamCount: number;
   rosterSlots: RosterSlotCounts;
+  teams: TeamInfo[];
+}
+
+export interface TeamInfo {
+  teamId: number;
+  teamName: string;
 }
 
 interface EspnSettingsResponse {
@@ -26,6 +32,12 @@ interface EspnSettingsResponse {
       lineupSlotCounts: Record<string, number>;
     };
   };
+  teams?: Array<{
+    id: number;
+    name?: string;
+    location?: string;
+    nickname?: string;
+  }>;
 }
 
 export async function getLeagueSettings(
@@ -33,7 +45,7 @@ export async function getLeagueSettings(
   seasonId: number,
 ): Promise<LeagueSettings> {
   const data = (await espnFetch(leagueId, seasonId, {
-    view: ["mSettings"],
+    view: ["mSettings", "mTeam"],
   })) as EspnSettingsResponse;
 
   const rosterSlots: RosterSlotCounts = {
@@ -56,10 +68,19 @@ export async function getLeagueSettings(
     }
   }
 
+  const teams: TeamInfo[] = (data.teams ?? []).map((team) => ({
+    teamId: team.id,
+    teamName:
+      team.name ||
+      `${team.location ?? ""} ${team.nickname ?? ""}`.trim() ||
+      `Team ${team.id}`,
+  }));
+
   return {
     leagueId,
     seasonId,
     teamCount: data.settings.size,
     rosterSlots,
+    teams,
   };
 }

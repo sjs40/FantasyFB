@@ -17,4 +17,13 @@ describe("getLeagueSettings", () => {
     expect(result.rosterSlots.QB).toBeGreaterThanOrEqual(1);
     expect(result.rosterSlots.BENCH).toBeGreaterThanOrEqual(1);
   });
+
+  it("includes team id/name list for the opponent tracker", async () => {
+    const result = await getLeagueSettings("1234567", 2026);
+    expect(Array.isArray(result.teams)).toBe(true);
+    if (result.teams.length > 0) {
+      expect(result.teams[0]).toHaveProperty("teamId");
+      expect(result.teams[0]).toHaveProperty("teamName");
+    }
+  });
 });
