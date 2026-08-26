@@ -10,3 +10,11 @@ export interface RosterSlotCounts {
   K: number;
   BENCH: number;
 }
+
+import type { EspnPlayer } from "@/lib/espn/players";
+
+export interface MergedPlayer extends EspnPlayer {
+  consensusRank: number | null;
+  edge: number | null;
+  tier: number;
+}
