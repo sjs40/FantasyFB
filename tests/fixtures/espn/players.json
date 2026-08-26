@@ -1,0 +1,202 @@
+[
+  {
+    "espnId": 4429795,
+    "fullName": "Jahmyr Gibbs",
+    "position": "RB",
+    "proTeam": "DET",
+    "espnRankPPR": 1,
+    "espnAdp": null,
+    "projectedPoints": 317.28020803,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4430807,
+    "fullName": "Bijan Robinson",
+    "position": "RB",
+    "proTeam": "ATL",
+    "espnRankPPR": 2,
+    "espnAdp": null,
+    "projectedPoints": 339.37441775,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4362628,
+    "fullName": "Ja'Marr Chase",
+    "position": "WR",
+    "proTeam": "CIN",
+    "espnRankPPR": 3,
+    "espnAdp": null,
+    "projectedPoints": 340.02142469,
+    "injuryStatus": "QUESTIONABLE"
+  },
+  {
+    "espnId": 4426515,
+    "fullName": "Puka Nacua",
+    "position": "WR",
+    "proTeam": "LAR",
+    "espnRankPPR": 4,
+    "espnAdp": null,
+    "projectedPoints": 298.63246589,
+    "injuryStatus": "QUESTIONABLE"
+  },
+  {
+    "espnId": 4430878,
+    "fullName": "Jaxon Smith-Njigba",
+    "position": "WR",
+    "proTeam": "SEA",
+    "espnRankPPR": 5,
+    "espnAdp": null,
+    "projectedPoints": 240.91149761,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 3117251,
+    "fullName": "Christian McCaffrey",
+    "position": "RB",
+    "proTeam": "SF",
+    "espnRankPPR": 6,
+    "espnAdp": null,
+    "projectedPoints": 318.41156322,
+    "injuryStatus": "QUESTIONABLE"
+  },
+  {
+    "espnId": 4242335,
+    "fullName": "Jonathan Taylor",
+    "position": "RB",
+    "proTeam": "IND",
+    "espnRankPPR": 7,
+    "espnAdp": null,
+    "projectedPoints": 288.77165521,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4374302,
+    "fullName": "Amon-Ra St. Brown",
+    "position": "WR",
+    "proTeam": "DET",
+    "espnRankPPR": 8,
+    "espnAdp": null,
+    "projectedPoints": 290.61538668,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4241389,
+    "fullName": "CeeDee Lamb",
+    "position": "WR",
+    "proTeam": "DAL",
+    "espnRankPPR": 9,
+    "espnAdp": null,
+    "projectedPoints": 317.53011303,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4429160,
+    "fullName": "De'Von Achane",
+    "position": "RB",
+    "proTeam": "MIA",
+    "espnRankPPR": 10,
+    "espnAdp": null,
+    "projectedPoints": 307.53145035,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4262921,
+    "fullName": "Justin Jefferson",
+    "position": "WR",
+    "proTeam": "MIN",
+    "espnRankPPR": 11,
+    "espnAdp": null,
+    "projectedPoints": 315.86387764,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4379399,
+    "fullName": "James Cook III",
+    "position": "RB",
+    "proTeam": "BUF",
+    "espnRankPPR": 12,
+    "espnAdp": null,
+    "projectedPoints": 269.89557285,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4890973,
+    "fullName": "Ashton Jeanty",
+    "position": "RB",
+    "proTeam": "LV",
+    "espnRankPPR": 13,
+    "espnAdp": null,
+    "projectedPoints": 302.04953898,
+    "injuryStatus": "QUESTIONABLE"
+  },
+  {
+    "espnId": 4426502,
+    "fullName": "Drake London",
+    "position": "WR",
+    "proTeam": "ATL",
+    "espnRankPPR": 14,
+    "espnAdp": null,
+    "projectedPoints": 267.37983672,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4870808,
+    "fullName": "Jeremiyah Love",
+    "position": "RB",
+    "proTeam": "ARI",
+    "espnRankPPR": 15,
+    "espnAdp": null,
+    "projectedPoints": 278.4744495,
+    "injuryStatus": "QUESTIONABLE"
+  },
+  {
+    "espnId": 4428331,
+    "fullName": "Rashee Rice",
+    "position": "WR",
+    "proTeam": "KC",
+    "espnRankPPR": 16,
+    "espnAdp": null,
+    "projectedPoints": 163.06223726,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4361307,
+    "fullName": "Trey McBride",
+    "position": "TE",
+    "proTeam": "ARI",
+    "espnRankPPR": 17,
+    "espnAdp": null,
+    "projectedPoints": 259.21829562,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 3929630,
+    "fullName": "Saquon Barkley",
+    "position": "RB",
+    "proTeam": "PHI",
+    "espnRankPPR": 18,
+    "espnAdp": null,
+    "projectedPoints": 325.99262676,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 3043078,
+    "fullName": "Derrick Henry",
+    "position": "RB",
+    "proTeam": "BAL",
+    "espnRankPPR": 19,
+    "espnAdp": null,
+    "projectedPoints": 281.73544934,
+    "injuryStatus": "ACTIVE"
+  },
+  {
+    "espnId": 4362238,
+    "fullName": "Chase Brown",
+    "position": "RB",
+    "proTeam": "CIN",
+    "espnRankPPR": 20,
+    "espnAdp": null,
+    "projectedPoints": 281.22115368,
+    "injuryStatus": "ACTIVE"
+  }
+]
