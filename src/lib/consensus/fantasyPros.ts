@@ -22,7 +22,7 @@ export async function getConsensusRankings(): Promise<ConsensusRanking[]> {
   }
 
   const html = await response.text();
-  const match = html.match(/var\s+ecrData\s*=\s*(\{.*?\});/s);
+  const match = html.match(/var\s+ecrData\s*=\s*(\{[\s\S]*?\});/);
 
   if (!match) {
     throw new Error(
