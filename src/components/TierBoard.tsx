@@ -6,7 +6,15 @@ import { PlayerTable } from "./PlayerTable";
 
 const POSITIONS: Position[] = ["QB", "RB", "WR", "TE", "DST", "K"];
 
-export function TierBoard({ players }: { players: MergedPlayer[] }) {
+export function TierBoard({
+  players,
+  starredIds,
+  onToggleStar,
+}: {
+  players: MergedPlayer[];
+  starredIds: Set<number>;
+  onToggleStar: (espnId: number) => void;
+}) {
   const [activePosition, setActivePosition] = useState<Position>("RB");
   const filteredPlayers = useMemo(
     () =>
@@ -39,7 +47,11 @@ export function TierBoard({ players }: { players: MergedPlayer[] }) {
         <h2 className="text-lg font-semibold text-white">{activePosition} rankings</h2>
         <p className="text-sm text-slate-400">{filteredPlayers.length} players</p>
       </div>
-      <PlayerTable players={filteredPlayers} />
+      <PlayerTable
+        players={filteredPlayers}
+        starredIds={starredIds}
+        onToggleStar={onToggleStar}
+      />
     </section>
   );
 }

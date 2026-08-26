@@ -1,12 +1,22 @@
 "use client";
 
 import { TierBoard } from "@/components/TierBoard";
+import { WatchlistPanel } from "@/components/WatchlistPanel";
 import type { MergedPlayer } from "@/types/player";
-import { useEffect, useState } from "react";
+import {
+  getWatchlist,
+  removeWatchlistEntry,
+  setWatchlistEntry,
+  type WatchlistEntry,
+} from "@/lib/watchlist/storage";
+import { useEffect, useMemo, useState } from "react";
+
+const LEAGUE_ID = "1234567";
 
 export default function PreDraftBoardPage() {
   const [players, setPlayers] = useState<MergedPlayer[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
 
   useEffect(() => {
     fetch("/api/players")
@@ -20,6 +30,35 @@ export default function PreDraftBoardPage() {
       .then(setPlayers)
       .catch((fetchError: unknown) => setError(String(fetchError)));
   }, []);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setWatchlistEntries(getWatchlist(LEAGUE_ID));
+    }, 0);
+
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  const starredIds = useMemo(
+    () => new Set(watchlistEntries.filter((entry) => entry.flag === "star").map((entry) => entry.espnId)),
+    [watchlistEntries],
+  );
+
+  function toggleStar(espnId: number) {
+    const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
+
+    if (existing?.flag === "star") {
+      removeWatchlistEntry(LEAGUE_ID, espnId);
+    } else {
+      setWatchlistEntry(LEAGUE_ID, {
+        espnId,
+        flag: "star",
+        note: existing?.note ?? "",
+      });
+    }
+
+    setWatchlistEntries(getWatchlist(LEAGUE_ID));
+  }
 
   return (
     <main className="min-h-full bg-slate-950 px-4 py-8 text-slate-100 sm:px-8">
@@ -47,7 +86,20 @@ export default function PreDraftBoardPage() {
             Loading player rankings…
           </p>
         )}
-        {players && <TierBoard players={players} />}
+        {players && (
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_18rem]">
+            <TierBoard
+              players={players}
+              starredIds={starredIds}
+              onToggleStar={toggleStar}
+            />
+            <WatchlistPanel
+              players={players}
+              entries={watchlistEntries}
+              onToggleStar={toggleStar}
+            />
+          </div>
+        )}
       </div>
     </main>
   );
