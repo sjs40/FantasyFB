@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { href: "/", label: "Pre-Draft Board" },
   { href: "/draft", label: "In-Draft Companion" },
   { href: "/opponents", label: "Opponents" },
+  { href: "/depth", label: "Depth Charts" },
   { href: "/simulator", label: "Simulator" },
 ];
 

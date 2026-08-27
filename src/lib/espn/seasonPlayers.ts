@@ -1,11 +1,14 @@
 import type { Position } from "@/types/player";
 import { ESPN_ROOT, espnFetchOptional } from "./client";
 import { positionFromId } from "./positions";
+import { PRO_TEAM_MAP } from "./proTeams";
 
 export interface SeasonPlayerInfo {
   playerId: number;
   fullName: string;
   position: Position | null;
+  /** The team they were on that season; null for free agents. */
+  proTeam: string | null;
 }
 
 interface RawSeasonPlayer {
@@ -14,6 +17,7 @@ interface RawSeasonPlayer {
   firstName?: string;
   lastName?: string;
   defaultPositionId?: number;
+  proTeamId?: number;
 }
 
 /**
@@ -40,10 +44,13 @@ export async function getSeasonPlayerIndex(
       player.fullName ||
       `${player.firstName ?? ""} ${player.lastName ?? ""}`.trim() ||
       `Player ${player.id}`;
+    const proTeam = PRO_TEAM_MAP[player.proTeamId ?? -1] ?? null;
     index.set(player.id, {
       playerId: player.id,
       fullName,
       position: positionFromId(player.defaultPositionId ?? -1),
+      // "FA" means they were not on a roster, which is not a previous team.
+      proTeam: proTeam === "FA" ? null : proTeam,
     });
   }
 

@@ -88,6 +88,29 @@ Reach is measured against ESPN's **preseason PPR rank** rather than ADP, and is
 reported relative to the league average — see [Data
 caveats](#data-caveats).
 
+### Offensive depth charts (`/depth`)
+
+Every NFL team's offensive depth order (QB/RB/WR/TE), sourced from Sleeper's
+free API. Receivers show their actual alignment — `LWR`, `RWR`, `SWR` — so you
+can see who is in the slot rather than a flattened "WR2".
+
+Each player is flagged relative to last season:
+
+- **rookie** — first NFL season
+- **new TEAM** — changed teams since last season, naming where they came from
+- **no 2025 record** — a veteran with no roster record last year (practice
+  squad, out of the league); labelled honestly rather than guessed at
+
+Filter to just the players on your ESPN board, or to only rookies and new
+arrivals. Players off your board are dimmed rather than hidden, so you can
+still see who is ahead of a target on the chart.
+
+**Year-over-year depth movement is deliberately not shown.** No free source
+publishes historical depth charts — Sleeper exposes only a current snapshot and
+ESPN's depth chart endpoints return empty — so "climbed" or "declined" could
+only be inferred from production, which confuses a returning injured starter
+with a genuine promotion.
+
 ### Roster-construction simulator (`/simulator`)
 
 Monte Carlo over your actual league. It drafts forward from a chosen slot with
@@ -227,6 +250,15 @@ responses rather than assuming:
   filtering to positive ids silently drops every DST pick.
 - **Autodrafted picks omit the manager id** entirely and have to be attributed
   by team before they can be excluded.
+- **Current-season ADP is only real for the top ~165 players.** ESPN packs
+  every player it considers undrafted into a synthetic band just below a fixed
+  ceiling — in the 2026 pool, 337 of the top 500 sat inside ADP 165–171,
+  decrementing by hundredths. Those values are detected and discarded
+  (`src/lib/espn/adp.ts`) so they fall back to ESPN rank, which still separates
+  players. Without this, hundreds of players collapse onto one indistinguishable
+  draft position and every survival estimate for them is the same number.
+- **ESPN's rank is sparse, not dense.** The top 500 players by rank include
+  ranks up to ~1293, so a rank is not a position in your board.
 - **Survival odds are calibrated, not universal.** The ADP dispersion model is
   fitted from your league's own past drafts by
   `scripts/calibrate-adp-sigma.ts`. Re-run it if you want to refit, then paste
