@@ -3,6 +3,7 @@ export interface AppSettings {
   draftSlot: number;
   sortState: { key: string; direction: "asc" | "desc" };
   activeTab: string;
+  pageSize: 25 | 50 | 100 | "all";
 }
 
 const STORAGE_KEY = "fantasyfb:settings";
