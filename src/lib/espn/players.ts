@@ -71,6 +71,7 @@ interface EspnPlayerRecord {
       appliedTotal?: number;
     }>;
     injuryStatus?: string | null;
+    ownership?: { averageDraftPosition?: number };
   };
 }
 
@@ -110,6 +111,7 @@ export async function getPlayerPool(
           stat.statSplitTypeId === 0 &&
           stat.seasonId === seasonId,
       );
+      const rawAdp = player.ownership?.averageDraftPosition;
 
       return {
         espnId: player.id,
@@ -117,7 +119,7 @@ export async function getPlayerPool(
         position,
         proTeam: PRO_TEAM_MAP[player.proTeamId] ?? "FA",
         espnRankPPR: player.draftRanksByRankType?.PPR?.rank ?? 9999,
-        espnAdp: null,
+        espnAdp: rawAdp && rawAdp > 0 ? rawAdp : null,
         projectedPoints: projected?.appliedTotal ?? 0,
         injuryStatus: player.injuryStatus ?? null,
       };

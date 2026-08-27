@@ -9,6 +9,7 @@ const fixture = vi.hoisted(() => ({
         defaultPositionId: 2,
         proTeamId: 1,
         draftRanksByRankType: { PPR: { rank: 5 } },
+        ownership: { averageDraftPosition: 7.25 },
         stats: [
           { statSourceId: 1, statSplitTypeId: 0, seasonId: 2025, appliedTotal: 190.2 },
           { statSourceId: 1, statSplitTypeId: 0, seasonId: 2026, appliedTotal: 285.4 },
@@ -46,6 +47,7 @@ describe("getPlayerPool", () => {
       fullName: "Test Player One",
       position: "RB",
       espnRankPPR: 5,
+      espnAdp: 7.25,
       projectedPoints: 285.4,
       injuryStatus: "ACTIVE",
     });

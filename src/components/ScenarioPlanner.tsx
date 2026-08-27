@@ -11,6 +11,10 @@ const AVAILABILITY_STYLES = {
   "likely-gone": "text-rose-400",
 } as const;
 
+function adpValue(player: MergedPlayer): number {
+  return player.espnAdp ?? player.espnRankPPR;
+}
+
 export function ScenarioPlanner({
   players,
   teamCount,
@@ -29,9 +33,9 @@ export function ScenarioPlanner({
       players
         .filter(
           (player) =>
-            estimateAvailability(player.espnRankPPR, nextPick) !== "likely-gone",
+            estimateAvailability(adpValue(player), nextPick) !== "likely-gone",
         )
-        .toSorted((a, b) => a.espnRankPPR - b.espnRankPPR)
+        .toSorted((a, b) => adpValue(a) - adpValue(b))
         .slice(0, 15),
     [nextPick, players],
   );
@@ -46,7 +50,7 @@ export function ScenarioPlanner({
     <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-white">Draft-slot scenario planner</h2>
-        <p className="text-xs text-slate-500">ADP proxy: ESPN rank</p>
+        <p className="text-xs text-slate-500">Live ESPN ADP</p>
       </div>
       <label className="mb-4 flex items-center gap-3 text-sm text-slate-300">
         Your draft slot
@@ -69,7 +73,7 @@ export function ScenarioPlanner({
       </div>
       <ul className="divide-y divide-slate-800">
         {topAvailable.map((player) => {
-          const availability = estimateAvailability(player.espnRankPPR, nextPick);
+          const availability = estimateAvailability(adpValue(player), nextPick);
           return (
             <li key={player.espnId} className="grid grid-cols-[1fr_auto] gap-4 py-2 text-sm">
               <span className="text-slate-200">

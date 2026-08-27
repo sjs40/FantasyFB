@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { DraftPick } from "@/lib/espn/draft";
 import { assignRosterSlots } from "@/lib/draftSlots/assignRosterSlots";
 import { classifyPickValue, type PickValueLabel } from "@/lib/draftSlots/reachValue";
+import { findByeCollisions } from "@/lib/bye/detectByeCollision";
 import { buildPlayerLinks } from "@/lib/relationships/playerLinks";
 import { detectRunAlerts, detectTierDepletion } from "@/lib/suggestions/runAlerts";
 import { scoreForNeed } from "@/lib/suggestions/needScore";
@@ -94,6 +95,10 @@ export function DraftBoard({
   );
   const linksByEspnId = useMemo(() => buildPlayerLinks(players), [players]);
   const currentOverallPick = livePicks.filter((pick) => pick.playerId !== null).length + 1;
+  const myRosteredPlayers = useMemo(
+    () => rosterAssignments.map((assignment) => assignment.player).filter((player): player is MergedPlayer => player !== null),
+    [rosterAssignments],
+  );
 
   const recentPicksByPosition = useMemo(() => {
     return [...livePicks]
@@ -169,6 +174,7 @@ export function DraftBoard({
         <ul className="divide-y divide-slate-800">
           {suggestions.map(({ player, score }) => {
             const valueLabel = classifyPickValue(player.espnRankPPR, currentOverallPick);
+            const byeCollisions = findByeCollisions(player, myRosteredPlayers);
             const links = linksByEspnId.get(player.espnId);
             const linkNote = links?.handcuff != null
               ? `Handcuff: ${links.handcuff.fullName}`
@@ -188,6 +194,9 @@ export function DraftBoard({
               <span className="flex items-center gap-3">
                 <span className="font-mono text-cyan-300">{score.toFixed(1)}</span>
                 <span className={`text-xs font-semibold uppercase ${VALUE_STYLES[valueLabel]}`}>{valueLabel}</span>
+                {byeCollisions.length > 0 && (
+                  <span className="text-xs text-amber-400">Bye wk {player.byeWeek} collides with {byeCollisions.map((candidate) => candidate.fullName).join(", ")}</span>
+                )}
                 <button
                   type="button"
                   onClick={() => markDraftedManually(player.espnId)}

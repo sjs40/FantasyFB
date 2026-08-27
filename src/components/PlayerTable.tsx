@@ -30,6 +30,8 @@ export function PlayerTable({
             <th className="p-3">Pos</th>
             <th className="p-3">Team</th>
             <th className="p-3 text-right">ESPN</th>
+            <th className="p-3 text-right">ADP</th>
+            <th className="p-3 text-right">Bye</th>
             <th className="p-3 text-right">Consensus</th>
             <th className="p-3 text-right">Edge</th>
             <th className="p-3 text-right">Proj. Pts</th>
@@ -95,6 +97,8 @@ export function PlayerTable({
                 <td className="p-3 text-slate-300">{player.position}</td>
                 <td className="p-3 text-slate-400">{player.proTeam}</td>
                 <td className="p-3 text-right text-slate-300">{player.espnRankPPR}</td>
+                <td className="p-3 text-right text-slate-300">{player.espnAdp?.toFixed(1) ?? "—"}</td>
+                <td className="p-3 text-right text-slate-300">{player.byeWeek ?? "—"}</td>
                 <td className="p-3 text-right text-slate-300">
                   {player.consensusRank ?? "—"}
                 </td>

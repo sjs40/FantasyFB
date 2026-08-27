@@ -50,6 +50,7 @@ export function mergePlayers(
       consensusRank,
       edge: computeEdge(player.espnRankPPR, consensusRank),
       tier: tierByEspnId.get(player.espnId) ?? 1,
+      byeWeek: null,
     };
   });
 }
