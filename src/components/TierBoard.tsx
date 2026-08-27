@@ -27,23 +27,28 @@ export function TierBoard({
 }) {
   const [activePosition, setActivePosition] = useState<TabValue>("RB");
   const [sortMode, setSortMode] = useState<SortMode>("rank");
+  const [searchQuery, setSearchQuery] = useState("");
   const filteredPlayers = useMemo(
     () => {
-      const list = players.filter(
+      const byTab = players.filter(
         (player) => activePosition === "ALL" || player.position === activePosition,
       );
-      return list.toSorted((a, b) => {
+      const normalizedQuery = searchQuery.trim().toLowerCase();
+      const bySearch = normalizedQuery
+        ? byTab.filter((player) => player.fullName.toLowerCase().includes(normalizedQuery))
+        : byTab;
+      return bySearch.toSorted((a, b) => {
         if (sortMode === "vorp") return b.vorp - a.vorp;
         if (sortMode === "points") return b.projectedPoints - a.projectedPoints;
         return a.espnRankPPR - b.espnRankPPR;
       });
     },
-    [activePosition, players, sortMode],
+    [activePosition, players, searchQuery, sortMode],
   );
 
   return (
     <section>
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="mb-5 flex flex-wrap items-center gap-2">
         {TABS.map((tab) => (
           <button
             key={tab}
@@ -58,6 +63,16 @@ export function TierBoard({
             {tab === "ALL" ? "All" : tab}
           </button>
         ))}
+        <label className="ml-auto">
+          <span className="sr-only">Search players</span>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(event) => setSearchQuery(event.target.value)}
+            placeholder="Search players…"
+            className="w-56 rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 outline-none placeholder:text-slate-500 focus:border-cyan-400"
+          />
+        </label>
       </div>
       <div className="mb-5 flex flex-wrap gap-2">
         {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
