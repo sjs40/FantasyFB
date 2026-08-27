@@ -14,8 +14,8 @@ import type { WatchlistEntry } from "@/lib/watchlist/storage";
 import { MyRosterPanel } from "./MyRosterPanel";
 import { RunAlerts } from "./RunAlerts";
 import { ScarcityChart } from "./ScarcityChart";
+import { RoundTargetOverlay } from "./RoundTargetOverlay";
 
-const DEFAULT_TEAM_ID = -1;
 const VALUE_STYLES: Record<PickValueLabel, string> = {
   steal: "text-emerald-400",
   value: "text-emerald-300",
@@ -30,6 +30,8 @@ export function DraftBoard({
   syncError,
   watchlistEntries,
   teams,
+  myTeamId,
+  onTeamIdChange,
 }: {
   players: MergedPlayer[];
   rosterSlots: RosterSlotCounts;
@@ -37,9 +39,10 @@ export function DraftBoard({
   syncError: string | null;
   watchlistEntries: WatchlistEntry[];
   teams: TeamInfo[];
+  myTeamId: number;
+  onTeamIdChange: (teamId: number) => void;
 }) {
   const [manualDraftedIds, setManualDraftedIds] = useState<Set<number>>(new Set());
-  const [myTeamId, setMyTeamId] = useState(DEFAULT_TEAM_ID);
 
   const rosterAssignments = useMemo(
     () => assignRosterSlots(livePicks, players, myTeamId, rosterSlots),
@@ -141,7 +144,7 @@ export function DraftBoard({
             <span className="mr-2">Your team</span>
             <select
               value={myTeamId}
-              onChange={(event) => setMyTeamId(Number(event.target.value))}
+              onChange={(event) => onTeamIdChange(Number(event.target.value))}
               className="max-w-56 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
             >
               <option value={-1}>Select your team…</option>
@@ -167,6 +170,8 @@ export function DraftBoard({
       {myTeamId > 0 && <MyRosterPanel assignments={rosterAssignments} />}
 
       <ScarcityChart remainingByPosition={remainingByPosition} />
+
+      <RoundTargetOverlay players={availablePlayers} teamCount={teams.length || 12} />
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
         <h2 className="mb-1 text-lg font-semibold">Best available</h2>

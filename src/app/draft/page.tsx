@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { DraftBoard } from "@/components/DraftBoard";
 import { OpponentTracker } from "@/components/OpponentTracker";
 import type { DraftPick } from "@/lib/espn/draft";
 import type { TeamInfo } from "@/lib/espn/league";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
 import { getWatchlist, type WatchlistEntry } from "@/lib/watchlist/storage";
+import { computeTeamGrades } from "@/lib/valuation/teamGrades";
+import { TeamGrades } from "@/components/TeamGrades";
 
 interface LeagueResponse {
   rosterSlots: RosterSlotCounts;
@@ -24,6 +26,12 @@ export default function DraftPage() {
   const [error, setError] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
   const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
+  const [myTeamId, setMyTeamId] = useState(-1);
+
+  const teamGrades = useMemo(
+    () => computeTeamGrades(livePicks, players ?? [], teams),
+    [livePicks, players, teams],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -117,8 +125,11 @@ export default function DraftPage() {
               syncError={syncError}
               watchlistEntries={watchlistEntries}
               teams={teams}
+              myTeamId={myTeamId}
+              onTeamIdChange={setMyTeamId}
             />
             <OpponentTracker players={players} teams={teams} livePicks={livePicks} />
+            <TeamGrades grades={teamGrades} myTeamId={myTeamId} />
           </div>
         )}
       </div>

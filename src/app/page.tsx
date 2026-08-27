@@ -2,6 +2,7 @@
 
 import { TierBoard } from "@/components/TierBoard";
 import { ScenarioPlanner } from "@/components/ScenarioPlanner";
+import { RoundTargetOverlay } from "@/components/RoundTargetOverlay";
 import { WatchlistPanel } from "@/components/WatchlistPanel";
 import type { LeagueSettings } from "@/lib/espn/league";
 import { buildPlayerLinks } from "@/lib/relationships/playerLinks";
@@ -155,6 +156,7 @@ export default function PreDraftBoardPage() {
               />
             </div>
             <ScenarioPlanner players={players} teamCount={12} />
+            <RoundTargetOverlay players={players} teamCount={12} />
           </div>
         )}
       </div>
