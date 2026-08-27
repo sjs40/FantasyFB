@@ -250,7 +250,27 @@ export function RecommendationPanel({
                     : `Coin flip on lasting to pick ${waitPickNumber ?? "your next turn"}; waiting on ${top.player.position} costs about ${top.positionWaitCost.toFixed(0)} pts.`}
               </p>
             </div>
+            {/* The top pick is the one most likely to be acted on, so it
+                carries the same auditable numbers as every row below it. */}
             <div className="flex items-end gap-5">
+              <Stat label="VORP" value={top.liveVorp.toFixed(0)} />
+              <Stat
+                label="Survives"
+                value={`${Math.round(top.survivalToNextTurn * 100)}%`}
+              />
+              <Stat
+                label="If you wait"
+                value={
+                  top.evLostByWaiting > 0.5
+                    ? `−${top.evLostByWaiting.toFixed(0)}`
+                    : "—"
+                }
+                tone={
+                  top.evLostByWaiting > 0.5
+                    ? "text-[var(--signal-now)]"
+                    : "text-slate-600"
+                }
+              />
               <div className="text-right">
                 <p className="font-mono text-4xl leading-none text-[var(--accent)]">
                   {top.pickScore.toFixed(0)}
