@@ -5,7 +5,7 @@ vi.mock("./client", () => ({
   espnFetch: vi.fn().mockResolvedValue(settingsFixture),
 }));
 
-import { getLeagueSettings } from "./league";
+import { diffFromStandardPPR, getLeagueSettings } from "./league";
 
 describe("getLeagueSettings", () => {
   it("parses team count and roster slots from the ESPN settings response", async () => {
@@ -25,5 +25,20 @@ describe("getLeagueSettings", () => {
       expect(result.teams[0]).toHaveProperty("teamId");
       expect(result.teams[0]).toHaveProperty("teamName");
     }
+  });
+
+  it("parses standard PPR scoring and reports no warnings", async () => {
+    const result = await getLeagueSettings("1234567", 2026);
+    expect(result.scoringSettings.pointsByStatId[53]).toBe(1);
+    expect(result.scoringWarnings).toEqual([]);
+  });
+
+  it("identifies scoring deviations from the standard PPR baseline", () => {
+    expect(
+      diffFromStandardPPR({ pointsByStatId: { 53: 1.5, 4: 6 } }),
+    ).toEqual([
+      "Passing TD: your league uses 6 pts (standard PPR is 4)",
+      "Reception: your league uses 1.5 pts (standard PPR is 1)",
+    ]);
   });
 });

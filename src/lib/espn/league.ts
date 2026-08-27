@@ -18,6 +18,8 @@ export interface LeagueSettings {
   teamCount: number;
   rosterSlots: RosterSlotCounts;
   teams: TeamInfo[];
+  scoringSettings: ScoringSettings;
+  scoringWarnings: string[];
 }
 
 export interface TeamInfo {
@@ -25,11 +27,44 @@ export interface TeamInfo {
   teamName: string;
 }
 
+export interface ScoringSettings {
+  pointsByStatId: Record<number, number>;
+}
+
+const STANDARD_PPR_BASELINE: Record<number, { label: string; expected: number }> = {
+  53: { label: "Reception", expected: 1 },
+  4: { label: "Passing TD", expected: 4 },
+  20: { label: "Interception thrown", expected: -2 },
+  3: { label: "Passing yards (per yard)", expected: 0.04 },
+  24: { label: "Rushing yards (per yard)", expected: 0.1 },
+  25: { label: "Rushing TD", expected: 6 },
+  42: { label: "Receiving yards (per yard)", expected: 0.1 },
+  43: { label: "Receiving TD", expected: 6 },
+  72: { label: "Fumble lost", expected: -2 },
+};
+
+export function diffFromStandardPPR(scoring: ScoringSettings): string[] {
+  const warnings: string[] = [];
+  for (const [statId, baseline] of Object.entries(STANDARD_PPR_BASELINE)) {
+    const actual = scoring.pointsByStatId[Number(statId)];
+    if (actual === undefined) continue;
+    if (Math.abs(actual - baseline.expected) > 0.001) {
+      warnings.push(
+        `${baseline.label}: your league uses ${actual} pts (standard PPR is ${baseline.expected})`,
+      );
+    }
+  }
+  return warnings;
+}
+
 interface EspnSettingsResponse {
   settings: {
     size: number;
     rosterSettings: {
       lineupSlotCounts: Record<string, number>;
+    };
+    scoringSettings: {
+      scoringItems: Array<{ statId: number; points: number }>;
     };
   };
   teams?: Array<{
@@ -76,11 +111,20 @@ export async function getLeagueSettings(
       `Team ${team.id}`,
   }));
 
+  const scoringSettings: ScoringSettings = {
+    pointsByStatId: Object.fromEntries(
+      data.settings.scoringSettings.scoringItems.map((item) => [item.statId, item.points]),
+    ),
+  };
+  const scoringWarnings = diffFromStandardPPR(scoringSettings);
+
   return {
     leagueId,
     seasonId,
     teamCount: data.settings.size,
     rosterSlots,
     teams,
+    scoringSettings,
+    scoringWarnings,
   };
 }

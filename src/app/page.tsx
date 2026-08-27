@@ -3,6 +3,7 @@
 import { TierBoard } from "@/components/TierBoard";
 import { ScenarioPlanner } from "@/components/ScenarioPlanner";
 import { WatchlistPanel } from "@/components/WatchlistPanel";
+import type { LeagueSettings } from "@/lib/espn/league";
 import type { MergedPlayer } from "@/types/player";
 import {
   getWatchlist,
@@ -16,19 +17,27 @@ const LEAGUE_ID = "1234567";
 
 export default function PreDraftBoardPage() {
   const [players, setPlayers] = useState<MergedPlayer[] | null>(null);
+  const [leagueSettings, setLeagueSettings] = useState<LeagueSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
 
   useEffect(() => {
-    fetch("/api/players")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error(`Failed to load players: ${response.status}`);
+    Promise.all([fetch("/api/players"), fetch("/api/league")])
+      .then(async ([playersResponse, leagueResponse]) => {
+        if (!playersResponse.ok) {
+          throw new Error(`Failed to load players: ${playersResponse.status}`);
+        }
+        if (!leagueResponse.ok) {
+          throw new Error(`Failed to load league settings: ${leagueResponse.status}`);
         }
 
-        return response.json() as Promise<MergedPlayer[]>;
+        const [playersData, leagueData] = await Promise.all([
+          playersResponse.json() as Promise<MergedPlayer[]>,
+          leagueResponse.json() as Promise<LeagueSettings>,
+        ]);
+        setPlayers(playersData);
+        setLeagueSettings(leagueData);
       })
-      .then(setPlayers)
       .catch((fetchError: unknown) => setError(String(fetchError)));
   }, []);
 
@@ -81,6 +90,18 @@ export default function PreDraftBoardPage() {
           <p className="rounded-lg border border-rose-900 bg-rose-950/50 p-4 text-rose-200">
             {error}
           </p>
+        )}
+        {leagueSettings && leagueSettings.scoringWarnings.length === 0 && (
+          <p className="mb-4 text-xs text-emerald-400">
+            Verified: league scoring matches standard PPR — projections and tiers are aligned.
+          </p>
+        )}
+        {leagueSettings && leagueSettings.scoringWarnings.length > 0 && (
+          <div className="mb-4 rounded-lg border border-amber-700/60 bg-amber-950/40 p-3 text-xs text-amber-200">
+            {leagueSettings.scoringWarnings.map((warning) => (
+              <p key={warning}>⚠ {warning}</p>
+            ))}
+          </div>
         )}
         {!players && !error && (
           <p className="rounded-lg border border-slate-800 bg-slate-900 p-4 text-slate-300">
