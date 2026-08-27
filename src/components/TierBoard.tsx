@@ -5,7 +5,8 @@ import type { MergedPlayer, Position } from "@/types/player";
 import type { PlayerLinks } from "@/lib/relationships/playerLinks";
 import { PlayerTable } from "./PlayerTable";
 
-const POSITIONS: Position[] = ["QB", "RB", "WR", "TE", "DST", "K"];
+type TabValue = "ALL" | Position;
+const TABS: TabValue[] = ["ALL", "QB", "RB", "WR", "TE", "DST", "K"];
 
 export function TierBoard({
   players,
@@ -22,11 +23,11 @@ export function TierBoard({
   onToggleDoNotDraft: (espnId: number) => void;
   linksByEspnId?: Map<number, PlayerLinks>;
 }) {
-  const [activePosition, setActivePosition] = useState<Position>("RB");
+  const [activePosition, setActivePosition] = useState<TabValue>("RB");
   const filteredPlayers = useMemo(
     () =>
       players
-        .filter((player) => player.position === activePosition)
+        .filter((player) => activePosition === "ALL" || player.position === activePosition)
         .toSorted((a, b) => a.espnRankPPR - b.espnRankPPR),
     [activePosition, players],
   );
@@ -34,24 +35,24 @@ export function TierBoard({
   return (
     <section>
       <div className="mb-5 flex flex-wrap gap-2">
-        {POSITIONS.map((position) => (
+        {TABS.map((tab) => (
           <button
-            key={position}
+            key={tab}
             type="button"
-            onClick={() => setActivePosition(position)}
+            onClick={() => setActivePosition(tab)}
             className={
-              position === activePosition
+              tab === activePosition
                 ? "rounded-lg bg-cyan-400 px-4 py-2 text-sm font-bold text-slate-950"
                 : "rounded-lg border border-slate-700 bg-slate-900 px-4 py-2 text-sm font-semibold text-slate-300 transition-colors hover:border-slate-500 hover:text-white"
             }
           >
-            {position}
+            {tab === "ALL" ? "All" : tab}
           </button>
         ))}
       </div>
 
       <div className="mb-3 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold text-white">{activePosition} rankings</h2>
+        <h2 className="text-lg font-semibold text-white">{activePosition === "ALL" ? "All" : activePosition} rankings</h2>
         <p className="text-sm text-slate-400">{filteredPlayers.length} players</p>
       </div>
       <PlayerTable
