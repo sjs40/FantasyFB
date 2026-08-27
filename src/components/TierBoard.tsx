@@ -3,12 +3,29 @@
 import { useMemo, useState } from "react";
 import type { MergedPlayer, Position } from "@/types/player";
 import type { PlayerLinks } from "@/lib/relationships/playerLinks";
-import { PlayerTable } from "./PlayerTable";
+import { PlayerTable, type SortKey, type SortState } from "./PlayerTable";
 
 type TabValue = "ALL" | Position;
 const TABS: TabValue[] = ["ALL", "QB", "RB", "WR", "TE", "DST", "K"];
-type SortMode = "rank" | "vorp" | "points";
-const SORT_LABELS: Record<SortMode, string> = { rank: "ESPN Rank", vorp: "VORP", points: "Proj. Points" };
+const DEFAULT_DIRECTION: Record<SortKey, "asc" | "desc"> = {
+  rank: "asc",
+  tier: "asc",
+  player: "asc",
+  consensus: "asc",
+  edge: "desc",
+  vorp: "desc",
+  points: "desc",
+};
+
+const SORT_ACCESSORS: Record<SortKey, (player: MergedPlayer) => number | string> = {
+  tier: (player) => player.tier,
+  player: (player) => player.fullName,
+  rank: (player) => player.espnRankPPR,
+  consensus: (player) => player.consensusRank ?? Number.MAX_SAFE_INTEGER,
+  edge: (player) => player.edge ?? -Infinity,
+  vorp: (player) => player.vorp,
+  points: (player) => player.projectedPoints,
+};
 
 export function TierBoard({
   players,
@@ -26,8 +43,15 @@ export function TierBoard({
   linksByEspnId?: Map<number, PlayerLinks>;
 }) {
   const [activePosition, setActivePosition] = useState<TabValue>("RB");
-  const [sortMode, setSortMode] = useState<SortMode>("rank");
+  const [sortState, setSortState] = useState<SortState>({ key: "rank", direction: "asc" });
   const [searchQuery, setSearchQuery] = useState("");
+  function handleSortChange(key: SortKey) {
+    setSortState((current) =>
+      current.key === key
+        ? { key, direction: current.direction === "asc" ? "desc" : "asc" }
+        : { key, direction: DEFAULT_DIRECTION[key] },
+    );
+  }
   const filteredPlayers = useMemo(
     () => {
       const byTab = players.filter(
@@ -38,12 +62,15 @@ export function TierBoard({
         ? byTab.filter((player) => player.fullName.toLowerCase().includes(normalizedQuery))
         : byTab;
       return bySearch.toSorted((a, b) => {
-        if (sortMode === "vorp") return b.vorp - a.vorp;
-        if (sortMode === "points") return b.projectedPoints - a.projectedPoints;
-        return a.espnRankPPR - b.espnRankPPR;
+        const av = SORT_ACCESSORS[sortState.key](a);
+        const bv = SORT_ACCESSORS[sortState.key](b);
+        const comparison = typeof av === "string"
+          ? av.localeCompare(bv as string)
+          : av - (bv as number);
+        return sortState.direction === "asc" ? comparison : -comparison;
       });
     },
-    [activePosition, players, searchQuery, sortMode],
+    [activePosition, players, searchQuery, sortState],
   );
 
   return (
@@ -74,23 +101,6 @@ export function TierBoard({
           />
         </label>
       </div>
-      <div className="mb-5 flex flex-wrap gap-2">
-        {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
-          <button
-            key={mode}
-            type="button"
-            onClick={() => setSortMode(mode)}
-            className={
-              mode === sortMode
-                ? "rounded bg-slate-700 px-3 py-1 text-xs font-semibold text-white"
-                : "rounded border border-slate-800 px-3 py-1 text-xs text-slate-400"
-            }
-          >
-            Sort: {SORT_LABELS[mode]}
-          </button>
-        ))}
-      </div>
-
       <div className="mb-3 flex items-baseline justify-between">
         <h2 className="text-lg font-semibold text-white">{activePosition === "ALL" ? "All" : activePosition} rankings</h2>
         <p className="text-sm text-slate-400">{filteredPlayers.length} players</p>
@@ -102,6 +112,8 @@ export function TierBoard({
         doNotDraftIds={doNotDraftIds}
         onToggleDoNotDraft={onToggleDoNotDraft}
         linksByEspnId={linksByEspnId}
+        sortState={sortState}
+        onSortChange={handleSortChange}
       />
     </section>
   );

@@ -3,6 +3,39 @@
 import type { MergedPlayer } from "@/types/player";
 import type { PlayerLinks } from "@/lib/relationships/playerLinks";
 
+export type SortKey = "tier" | "player" | "rank" | "consensus" | "edge" | "vorp" | "points";
+export interface SortState {
+  key: SortKey;
+  direction: "asc" | "desc";
+}
+
+function SortableHeader({
+  sortKey,
+  label,
+  align = "left",
+  sortState,
+  onSortChange,
+}: {
+  sortKey: SortKey;
+  label: string;
+  align?: "left" | "right";
+  sortState: SortState;
+  onSortChange: (key: SortKey) => void;
+}) {
+  const isActive = sortState.key === sortKey;
+  return (
+    <th className={`p-3 ${align === "right" ? "text-right" : ""}`}>
+      <button
+        type="button"
+        onClick={() => onSortChange(sortKey)}
+        className="cursor-pointer select-none hover:text-white"
+      >
+        {label}{isActive ? (sortState.direction === "asc" ? " ▲" : " ▼") : ""}
+      </button>
+    </th>
+  );
+}
+
 export function PlayerTable({
   players,
   starredIds,
@@ -10,6 +43,8 @@ export function PlayerTable({
   doNotDraftIds,
   onToggleDoNotDraft,
   linksByEspnId,
+  sortState,
+  onSortChange,
 }: {
   players: MergedPlayer[];
   starredIds: Set<number>;
@@ -17,6 +52,8 @@ export function PlayerTable({
   doNotDraftIds: Set<number>;
   onToggleDoNotDraft: (espnId: number) => void;
   linksByEspnId?: Map<number, PlayerLinks>;
+  sortState: SortState;
+  onSortChange: (key: SortKey) => void;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -25,17 +62,17 @@ export function PlayerTable({
           <tr>
             <th className="w-12 p-3"><span className="sr-only">Watchlist</span></th>
             <th className="w-12 p-3"><span className="sr-only">Do not draft</span></th>
-            <th className="p-3">Tier</th>
-            <th className="p-3">Player</th>
+            <SortableHeader sortKey="tier" label="Tier" sortState={sortState} onSortChange={onSortChange} />
+            <SortableHeader sortKey="player" label="Player" sortState={sortState} onSortChange={onSortChange} />
             <th className="p-3">Pos</th>
             <th className="p-3">Team</th>
-            <th className="p-3 text-right">ESPN</th>
+            <SortableHeader sortKey="rank" label="ESPN" align="right" sortState={sortState} onSortChange={onSortChange} />
             <th className="p-3 text-right">ADP</th>
             <th className="p-3 text-right">Bye</th>
-            <th className="p-3 text-right">Consensus</th>
-            <th className="p-3 text-right">Edge</th>
-            <th className="p-3 text-right">VORP</th>
-            <th className="p-3 text-right">Proj. Pts</th>
+            <SortableHeader sortKey="consensus" label="Consensus" align="right" sortState={sortState} onSortChange={onSortChange} />
+            <SortableHeader sortKey="edge" label="Edge" align="right" sortState={sortState} onSortChange={onSortChange} />
+            <SortableHeader sortKey="vorp" label="VORP" align="right" sortState={sortState} onSortChange={onSortChange} />
+            <SortableHeader sortKey="points" label="Proj. Pts" align="right" sortState={sortState} onSortChange={onSortChange} />
           </tr>
         </thead>
         <tbody className="divide-y divide-slate-800">
