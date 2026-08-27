@@ -6,15 +6,22 @@ import { mergePlayers } from "@/lib/merge/mergePlayers";
 import { computeVorp } from "@/lib/valuation/replacementLevel";
 import { NextResponse } from "next/server";
 
-const LEAGUE_ID = process.env.ESPN_LEAGUE_ID ?? "1234567";
-const SEASON_ID = Number(process.env.ESPN_SEASON_ID ?? "2026");
-
 export async function GET() {
+  const leagueId = process.env.ESPN_LEAGUE_ID;
+  const seasonId = Number(process.env.ESPN_SEASON_ID);
+
+  if (!leagueId || !Number.isFinite(seasonId)) {
+    return NextResponse.json(
+      { error: "Missing ESPN_LEAGUE_ID or ESPN_SEASON_ID. Set them in .env.local — see .env.example." },
+      { status: 500 },
+    );
+  }
+
   const [espnPlayers, consensusRankings, byeWeeksByProTeam, leagueSettings] = await Promise.all([
-    getPlayerPool(LEAGUE_ID, SEASON_ID, 500),
+    getPlayerPool(leagueId, seasonId, 500),
     getConsensusRankings().catch(() => []),
-    getProTeamByeWeeks(SEASON_ID).catch(() => new Map<string, number>()),
-    getLeagueSettings(LEAGUE_ID, SEASON_ID),
+    getProTeamByeWeeks(seasonId).catch(() => new Map<string, number>()),
+    getLeagueSettings(leagueId, seasonId),
   ]);
 
   const merged = mergePlayers(espnPlayers, consensusRankings);

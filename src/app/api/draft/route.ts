@@ -1,10 +1,17 @@
 import { NextResponse } from "next/server";
 import { getDraftPicks } from "@/lib/espn/draft";
 
-const LEAGUE_ID = process.env.ESPN_LEAGUE_ID ?? "1234567";
-const SEASON_ID = Number(process.env.ESPN_SEASON_ID ?? "2026");
-
 export async function GET() {
-  const picks = await getDraftPicks(LEAGUE_ID, SEASON_ID);
+  const leagueId = process.env.ESPN_LEAGUE_ID;
+  const seasonId = Number(process.env.ESPN_SEASON_ID);
+
+  if (!leagueId || !Number.isFinite(seasonId)) {
+    return NextResponse.json(
+      { error: "Missing ESPN_LEAGUE_ID or ESPN_SEASON_ID. Set them in .env.local — see .env.example." },
+      { status: 500 },
+    );
+  }
+
+  const picks = await getDraftPicks(leagueId, seasonId);
   return NextResponse.json(picks);
 }
