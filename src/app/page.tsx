@@ -6,6 +6,7 @@ import { RoundTargetOverlay } from "@/components/RoundTargetOverlay";
 import { WatchlistPanel } from "@/components/WatchlistPanel";
 import type { LeagueSettings } from "@/lib/espn/league";
 import { buildPlayerLinks } from "@/lib/relationships/playerLinks";
+import { downloadCsv, playersToCsv } from "@/lib/export/exportCheatSheet";
 import type { MergedPlayer } from "@/types/player";
 import {
   getWatchlist,
@@ -105,9 +106,20 @@ export default function PreDraftBoardPage() {
           <p className="mb-2 text-sm font-semibold tracking-[0.18em] text-cyan-300 uppercase">
             ESPN League 1234567
           </p>
-          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
-            Pre-Draft Board
-          </h1>
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">
+              Pre-Draft Board
+            </h1>
+            {players && (
+              <button
+                type="button"
+                onClick={() => downloadCsv(`cheat-sheet-${new Date().toISOString().slice(0, 10)}.csv`, playersToCsv(players, watchlistEntries))}
+                className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-300 hover:border-slate-500 hover:text-white"
+              >
+                Export cheat sheet (CSV)
+              </button>
+            )}
+          </div>
           <p className="mt-2 max-w-2xl text-slate-400">
             ESPN rankings compared with consensus. Positive edge highlights players ESPN
             ranks lower than the market.
