@@ -200,7 +200,17 @@ export function RecommendationPanel({
           </div>
           <div>
             <dt className="inline tracking-[0.12em] uppercase">Slot</dt>{" "}
-            <dd className="inline text-slate-200">{clock.mySlot}</dd>
+            <dd
+              className={`inline ${clock.slotSource === "observed" ? "text-slate-200" : "text-[var(--signal-maybe)]"}`}
+              title={
+                clock.slotSource === "observed"
+                  ? "Confirmed from round-one picks"
+                  : "Provisional — from ESPN's published order, which can change before the draft"
+              }
+            >
+              {clock.mySlot}
+              {clock.slotSource === "settings" && "?"}
+            </dd>
           </div>
           {waitPickNumber !== null && (
             <div>
@@ -373,6 +383,12 @@ export function RecommendationPanel({
           </ol>
 
           <footer className="border-t border-slate-800 px-5 py-2.5 font-mono text-[11px] text-slate-600">
+            {clock.slotSource === "settings" && (
+              <span className="mr-1 text-[var(--signal-maybe)]/80">
+                Slot {clock.mySlot} is provisional (ESPN publishes the real order
+                shortly before the draft); it self-corrects from round-one picks.
+              </span>
+            )}
             Score = live VORP × roster need + urgency. Survival odds are calibrated
             from this league&rsquo;s 2024&ndash;2025 drafts.
           </footer>

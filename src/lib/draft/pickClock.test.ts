@@ -121,6 +121,70 @@ describe("getPickClock", () => {
     expect(clock.followingPickNumber).toBeNull();
   });
 
+  it("marks a slot taken from settings as provisional", () => {
+    const clock = getPickClock({
+      livePicks: [],
+      pickOrder: ORDER,
+      myTeamId: 11,
+      teamCount: 12,
+      rounds: 16,
+    });
+    expect(clock.slotSource).toBe("settings");
+  });
+
+  it("prefers the observed round-one order over the published settings", () => {
+    // ESPN's pickOrder can be a placeholder until shortly before the draft.
+    // Here the real draft puts team 11 at pick 2, not the slot 5 the settings
+    // claim — the actual picks must win.
+    const realOrder = [3, 11, 8, 2, 1, 4, 7, 5, 9, 6, 10, 12];
+    const livePicks = realOrder.slice(0, 4).map((teamId, index) => ({
+      overallPickNumber: index + 1,
+      roundId: 1,
+      teamId,
+      playerId: 500 + index,
+    }));
+
+    const clock = getPickClock({
+      livePicks,
+      pickOrder: ORDER,
+      myTeamId: 11,
+      teamCount: 12,
+      rounds: 16,
+    });
+    expect(clock.mySlot).toBe(2);
+    expect(clock.slotSource).toBe("observed");
+    expect(clock.nextPickNumber).toBe(23); // round 2 of a 12-team snake
+  });
+
+  it("ignores a later-round pick when inferring the slot", () => {
+    // Only round one reveals the order; a round-three pick by my team must not
+    // be mistaken for my draft slot.
+    const livePicks = [
+      { overallPickNumber: 30, roundId: 3, teamId: 11, playerId: 900 },
+    ];
+    const clock = getPickClock({
+      livePicks,
+      pickOrder: ORDER,
+      myTeamId: 11,
+      teamCount: 12,
+      rounds: 16,
+    });
+    expect(clock.slotSource).toBe("settings");
+    expect(clock.mySlot).toBe(5);
+  });
+
+  it("reports no slot source when the team is unknown", () => {
+    expect(
+      getPickClock({
+        livePicks: [],
+        pickOrder: ORDER,
+        myTeamId: -1,
+        teamCount: 12,
+        rounds: 16,
+      }).slotSource,
+    ).toBeNull();
+  });
+
   it("survives a zero team count", () => {
     const clock = getPickClock({
       livePicks: [],

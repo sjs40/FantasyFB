@@ -36,6 +36,7 @@ const CLOCK: PickClock = {
   currentOverallPick: 5,
   currentRound: 1,
   mySlot: 5,
+  slotSource: "settings",
   myPickNumbers: [5, 20, 29],
   nextPickNumber: 5,
   followingPickNumber: 20,

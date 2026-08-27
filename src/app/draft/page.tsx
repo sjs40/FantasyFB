@@ -25,6 +25,7 @@ interface LeagueResponse {
 }
 
 const POLL_INTERVAL_MS = 3_000;
+const LEAGUE_REFRESH_INTERVAL_MS = 60_000;
 
 export default function DraftPage() {
   const [players, setPlayers] = useState<MergedPlayer[] | null>(null);
@@ -180,6 +181,38 @@ export default function DraftPage() {
     void load();
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // ESPN publishes the real draft order only shortly before the draft, so the
+  // pickOrder fetched on mount can go stale while this page sits open. Re-read
+  // the league settings periodically; the slot also self-corrects from
+  // round-one picks once the draft actually starts.
+  useEffect(() => {
+    let cancelled = false;
+
+    async function refreshLeague() {
+      try {
+        const response = await fetch("/api/league");
+        if (!response.ok) return;
+        const leagueData = (await response.json()) as LeagueResponse;
+        if (cancelled) return;
+        setPickOrder(leagueData.pickOrder ?? []);
+        setRounds(leagueData.rounds ?? 16);
+        setTeamCount(leagueData.teamCount ?? leagueData.teams.length);
+        setTeams(leagueData.teams);
+      } catch {
+        // A failed refresh just leaves the previous settings in place.
+      }
+    }
+
+    const intervalId = window.setInterval(
+      () => void refreshLeague(),
+      LEAGUE_REFRESH_INTERVAL_MS,
+    );
+    return () => {
+      cancelled = true;
+      window.clearInterval(intervalId);
     };
   }, []);
 
