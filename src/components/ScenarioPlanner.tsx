@@ -3,8 +3,7 @@
 import { estimateAvailability } from "@/lib/draftSlots/availability";
 import { getSnakePickNumbers } from "@/lib/draftSlots/snakeOrder";
 import type { MergedPlayer } from "@/types/player";
-import { useEffect, useMemo, useState } from "react";
-import { getSettings, updateSettings } from "@/lib/settings/storage";
+import { useMemo } from "react";
 
 const AVAILABILITY_STYLES = {
   "likely-available": "text-emerald-400",
@@ -19,28 +18,14 @@ function adpValue(player: MergedPlayer): number {
 export function ScenarioPlanner({
   players,
   teamCount,
+  draftSlot,
+  onDraftSlotChange,
 }: {
   players: MergedPlayer[];
   teamCount: number;
+  draftSlot: number;
+  onDraftSlotChange: (slot: number) => void;
 }) {
-  const [draftSlot, setDraftSlot] = useState(1);
-  const [settingsLoaded, setSettingsLoaded] = useState(false);
-  useEffect(() => {
-    const timeoutId = window.setTimeout(() => {
-      const saved = getSettings().draftSlot;
-      if (typeof saved === "number" && Number.isFinite(saved)) {
-        setDraftSlot(Math.min(teamCount, Math.max(1, Math.trunc(saved))));
-      }
-      setSettingsLoaded(true);
-    }, 0);
-    return () => window.clearTimeout(timeoutId);
-  }, [teamCount]);
-
-  useEffect(() => {
-    if (!settingsLoaded) return;
-    updateSettings({ draftSlot });
-  }, [draftSlot, settingsLoaded]);
-
   const picks = useMemo(
     () => getSnakePickNumbers(draftSlot, teamCount, 3),
     [draftSlot, teamCount],
@@ -61,17 +46,20 @@ export function ScenarioPlanner({
   function updateDraftSlot(value: string) {
     const parsed = Number(value);
     if (!Number.isFinite(parsed)) return;
-    setDraftSlot(Math.min(teamCount, Math.max(1, Math.trunc(parsed))));
+    onDraftSlotChange(Math.min(teamCount, Math.max(1, Math.trunc(parsed))));
   }
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+      <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="text-lg font-semibold text-white">Draft-slot scenario planner</h2>
-        <p className="text-xs text-slate-500">Live ESPN ADP</p>
+        <p className="text-xs text-slate-500">Pre-draft planning — doesn&apos;t track live picks</p>
       </div>
+      <p className="mb-4 text-sm text-slate-400">
+        Enter which pick you have in the draft order (e.g., 5th overall) to see your next few picks and who&apos;s realistically still around when each one comes up. Once the draft is live, use the &quot;Best available&quot; list on the in-draft page instead — this tool doesn&apos;t know what&apos;s already been picked.
+      </p>
       <label className="mb-4 flex items-center gap-3 text-sm text-slate-300">
-        Your draft slot
+        Your pick position (1st, 2nd, 3rd… overall)
         <input
           type="number"
           min={1}

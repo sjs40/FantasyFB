@@ -7,6 +7,7 @@ import { WatchlistPanel } from "@/components/WatchlistPanel";
 import type { LeagueSettings } from "@/lib/espn/league";
 import { buildPlayerLinks } from "@/lib/relationships/playerLinks";
 import { downloadCsv, playersToCsv } from "@/lib/export/exportCheatSheet";
+import { getSettings, updateSettings } from "@/lib/settings/storage";
 import type { MergedPlayer } from "@/types/player";
 import {
   getWatchlist,
@@ -23,6 +24,24 @@ export default function PreDraftBoardPage() {
   const [leagueSettings, setLeagueSettings] = useState<LeagueSettings | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
+  const [draftSlot, setDraftSlot] = useState(1);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      const saved = getSettings().draftSlot;
+      if (typeof saved === "number" && Number.isFinite(saved)) {
+        setDraftSlot(Math.min(12, Math.max(1, Math.trunc(saved))));
+      }
+      setSettingsLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    updateSettings({ draftSlot });
+  }, [draftSlot, settingsLoaded]);
 
   useEffect(() => {
     Promise.all([fetch("/api/players"), fetch("/api/league")])
@@ -167,8 +186,8 @@ export default function PreDraftBoardPage() {
                 onUpdateNote={updateNote}
               />
             </div>
-            <ScenarioPlanner players={players} teamCount={12} />
-            <RoundTargetOverlay players={players} teamCount={12} />
+            <ScenarioPlanner players={players} teamCount={12} draftSlot={draftSlot} onDraftSlotChange={setDraftSlot} />
+            <RoundTargetOverlay players={players} teamCount={12} draftSlot={draftSlot} />
           </div>
         )}
       </div>
