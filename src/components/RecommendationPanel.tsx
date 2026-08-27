@@ -28,6 +28,8 @@ const URGENCY: Record<
   },
 };
 
+const VISIBLE_ALTERNATIVES = 11;
+
 const POSITION_TINT: Record<string, string> = {
   QB: "text-rose-300",
   RB: "text-emerald-300",
@@ -55,6 +57,56 @@ function SurvivalMeter({ value, tone }: { value: number; tone: string }) {
         <span className="absolute inset-y-0 left-[70%] w-px bg-black/40" />
       </div>
       <span className="w-9 text-right font-mono text-xs text-slate-300">{pct}%</span>
+    </div>
+  );
+}
+
+/**
+ * Wait cost per position, shown once.
+ *
+ * "Take now or wait" is a question about a position, not about each player —
+ * you only get one pick. Rendered per-row it degenerates into a wall of
+ * identical alarms whenever your next turn is far away.
+ */
+function PositionWaitStrip({ recommendations }: { recommendations: Recommendation[] }) {
+  const byPosition = recommendations.filter((entry) => entry.isTopAtPosition);
+  if (byPosition.length === 0) return null;
+
+  const worst = Math.max(...byPosition.map((entry) => entry.positionWaitCost), 1);
+
+  return (
+    <div className="flex flex-wrap gap-2 border-b border-slate-800 bg-slate-900/30 px-5 py-3">
+      <span className="mr-1 self-center font-mono text-[10px] tracking-[0.14em] text-slate-500 uppercase">
+        Cost of waiting
+      </span>
+      {[...byPosition]
+        .sort((a, b) => b.positionWaitCost - a.positionWaitCost)
+        .map((entry) => {
+          const cost = Math.max(0, entry.positionWaitCost);
+          const intensity = cost / worst;
+          return (
+            <span
+              key={entry.player.position}
+              title={`Best ${entry.player.position} now vs. expected best at your next turn`}
+              className="flex items-center gap-1.5 rounded-sm border border-slate-800 bg-slate-950/60 px-2 py-1"
+            >
+              <span
+                className={`font-mono text-[11px] ${POSITION_TINT[entry.player.position] ?? "text-slate-300"}`}
+              >
+                {entry.player.position}
+              </span>
+              <span className="relative h-1 w-8 overflow-hidden rounded-full bg-white/8">
+                <span
+                  className="absolute inset-y-0 left-0 rounded-full bg-[var(--signal-now)]"
+                  style={{ width: `${Math.max(intensity * 100, 3)}%` }}
+                />
+              </span>
+              <span className="font-mono text-[11px] text-slate-300">
+                {cost < 1 ? "0" : `−${cost.toFixed(0)}`}
+              </span>
+            </span>
+          );
+        })}
     </div>
   );
 }
@@ -100,6 +152,7 @@ export function RecommendationPanel({
   }
 
   const [top, ...rest] = recommendations;
+  const visible = rest.slice(0, VISIBLE_ALTERNATIVES);
   const onClock = clock.isMyPick;
 
   return (
@@ -214,8 +267,10 @@ export function RecommendationPanel({
             </div>
           </div>
 
+          <PositionWaitStrip recommendations={recommendations} />
+
           <ol className="divide-y divide-slate-800/70">
-            {rest.map((entry, index) => {
+            {visible.map((entry, index) => {
               const tone = URGENCY[entry.urgencyLabel];
               return (
                 <li
@@ -277,10 +332,20 @@ export function RecommendationPanel({
                     tone="text-[var(--accent)]"
                   />
 
-                  <span
-                    className={`w-24 shrink-0 rounded-sm px-2 py-0.5 text-center font-mono text-[10px] tracking-[0.06em] uppercase ${tone.chip}`}
-                  >
-                    {tone.label}
+                  {/* Only the player you would actually take at this position
+                      carries the label; on everyone else it is noise. */}
+                  <span className="w-24 shrink-0 text-center">
+                    {entry.isTopAtPosition ? (
+                      <span
+                        className={`inline-block rounded-sm px-2 py-0.5 font-mono text-[10px] tracking-[0.06em] uppercase ${tone.chip}`}
+                      >
+                        {tone.label}
+                      </span>
+                    ) : (
+                      <span className="font-mono text-[10px] text-slate-700">
+                        {entry.player.position} depth
+                      </span>
+                    )}
                   </span>
                 </li>
               );

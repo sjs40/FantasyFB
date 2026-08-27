@@ -131,7 +131,9 @@ export default function DraftPage() {
       teamCount: teamCount || teams.length || 12,
       myRosterCounts,
       allPlayers: players,
-      limit: 12,
+      // Deliberately unlimited: the panel slices the visible list itself, but
+      // the cost-of-waiting strip needs every position — including ones whose
+      // best player is nowhere near the overall top of the board.
     });
   }, [
     players,

@@ -119,6 +119,28 @@ describe("buildRecommendations", () => {
     expect(set.waitPickNumber).toBe(5);
   });
 
+  it("marks exactly one top player per available position", () => {
+    const result = build();
+    const tops = result.filter((entry) => entry.isTopAtPosition);
+    const positions = new Set(result.map((entry) => entry.player.position));
+    expect(tops).toHaveLength(positions.size);
+    expect(new Set(tops.map((entry) => entry.player.position)).size).toBe(
+      positions.size,
+    );
+  });
+
+  it("marks the highest-scoring player at a position as its top", () => {
+    const result = build();
+    for (const top of result.filter((entry) => entry.isTopAtPosition)) {
+      const samePosition = result.filter(
+        (entry) => entry.player.position === top.player.position,
+      );
+      for (const other of samePosition) {
+        expect(top.pickScore).toBeGreaterThanOrEqual(other.pickScore);
+      }
+    }
+  });
+
   it("reports a positional wait cost shared by every player at the position", () => {
     const result = build();
     const rbs = result.filter((entry) => entry.player.position === "RB");

@@ -36,6 +36,12 @@ export interface Recommendation {
   urgency: number;
   urgencyLabel: UrgencyLabel;
   isLastInTier: boolean;
+  /**
+   * Highest-scoring player left at their position — the one you would actually
+   * take if you took this position now. Take-now/wait is a decision about a
+   * position, so only this player carries the loud label.
+   */
+  isTopAtPosition: boolean;
   pickScore: number;
 }
 
@@ -172,12 +178,22 @@ export function buildRecommendations({
         expectedBestNext: expectedBestNextAtPosition,
       }),
       isLastInTier,
+      isTopAtPosition: false,
       pickScore:
         liveVorp * needMultiplier + urgency + (isLastInTier ? TIER_CLIFF_BONUS : 0),
     };
   });
 
   recommendations.sort((a, b) => b.pickScore - a.pickScore);
+
+  // First appearance of each position in score order is the one you would take.
+  const seenPositions = new Set<Position>();
+  for (const entry of recommendations) {
+    if (!seenPositions.has(entry.player.position)) {
+      seenPositions.add(entry.player.position);
+      entry.isTopAtPosition = true;
+    }
+  }
   return {
     waitPickNumber: waitPick,
     recommendations:
