@@ -34,6 +34,7 @@ export function PlayerTable({
             <th className="p-3 text-right">Bye</th>
             <th className="p-3 text-right">Consensus</th>
             <th className="p-3 text-right">Edge</th>
+            <th className="p-3 text-right">VORP</th>
             <th className="p-3 text-right">Proj. Pts</th>
           </tr>
         </thead>
@@ -113,6 +114,9 @@ export function PlayerTable({
                 >
                   {player.edge != null && player.edge > 0 ? "+" : ""}
                   {player.edge ?? "—"}
+                </td>
+                <td className={player.vorp > 0 ? "p-3 text-right font-semibold text-emerald-400" : "p-3 text-right text-slate-300"}>
+                  {player.vorp > 0 ? "+" : ""}{player.vorp.toFixed(1)}
                 </td>
                 <td className="p-3 text-right tabular-nums text-slate-300">
                   {player.projectedPoints.toFixed(1)}

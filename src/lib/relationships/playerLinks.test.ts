@@ -15,6 +15,7 @@ function player(espnId: number, position: MergedPlayer["position"], rank: number
     consensusRank: null,
     edge: null,
     tier: 1,
+    vorp: 0,
     byeWeek: null,
   };
 }

@@ -7,6 +7,8 @@ import { PlayerTable } from "./PlayerTable";
 
 type TabValue = "ALL" | Position;
 const TABS: TabValue[] = ["ALL", "QB", "RB", "WR", "TE", "DST", "K"];
+type SortMode = "rank" | "vorp" | "points";
+const SORT_LABELS: Record<SortMode, string> = { rank: "ESPN Rank", vorp: "VORP", points: "Proj. Points" };
 
 export function TierBoard({
   players,
@@ -24,12 +26,19 @@ export function TierBoard({
   linksByEspnId?: Map<number, PlayerLinks>;
 }) {
   const [activePosition, setActivePosition] = useState<TabValue>("RB");
+  const [sortMode, setSortMode] = useState<SortMode>("rank");
   const filteredPlayers = useMemo(
-    () =>
-      players
-        .filter((player) => activePosition === "ALL" || player.position === activePosition)
-        .toSorted((a, b) => a.espnRankPPR - b.espnRankPPR),
-    [activePosition, players],
+    () => {
+      const list = players.filter(
+        (player) => activePosition === "ALL" || player.position === activePosition,
+      );
+      return list.toSorted((a, b) => {
+        if (sortMode === "vorp") return b.vorp - a.vorp;
+        if (sortMode === "points") return b.projectedPoints - a.projectedPoints;
+        return a.espnRankPPR - b.espnRankPPR;
+      });
+    },
+    [activePosition, players, sortMode],
   );
 
   return (
@@ -47,6 +56,22 @@ export function TierBoard({
             }
           >
             {tab === "ALL" ? "All" : tab}
+          </button>
+        ))}
+      </div>
+      <div className="mb-5 flex flex-wrap gap-2">
+        {(Object.keys(SORT_LABELS) as SortMode[]).map((mode) => (
+          <button
+            key={mode}
+            type="button"
+            onClick={() => setSortMode(mode)}
+            className={
+              mode === sortMode
+                ? "rounded bg-slate-700 px-3 py-1 text-xs font-semibold text-white"
+                : "rounded border border-slate-800 px-3 py-1 text-xs text-slate-400"
+            }
+          >
+            Sort: {SORT_LABELS[mode]}
           </button>
         ))}
       </div>

@@ -17,5 +17,6 @@ export interface MergedPlayer extends EspnPlayer {
   consensusRank: number | null;
   edge: number | null;
   tier: number;
+  vorp: number;
   byeWeek: number | null;
 }
