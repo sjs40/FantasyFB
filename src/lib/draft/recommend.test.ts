@@ -49,7 +49,9 @@ const AVAILABLE = [
   player(7, "QB", 320, 60), player(8, "TE", 240, 30),
 ];
 
-function build(overrides: Partial<Parameters<typeof buildRecommendations>[0]> = {}) {
+function buildSet(
+  overrides: Partial<Parameters<typeof buildRecommendations>[0]> = {},
+) {
   return buildRecommendations({
     available: AVAILABLE,
     livePicks: [],
@@ -60,6 +62,10 @@ function build(overrides: Partial<Parameters<typeof buildRecommendations>[0]> = 
     allPlayers: AVAILABLE,
     ...overrides,
   });
+}
+
+function build(overrides: Partial<Parameters<typeof buildRecommendations>[0]> = {}) {
+  return buildSet(overrides).recommendations;
 }
 
 describe("buildRecommendations", () => {
@@ -96,9 +102,36 @@ describe("buildRecommendations", () => {
     expect(result.find((entry) => entry.player.espnId === 1)!.isLastInTier).toBe(false);
   });
 
-  it("gives every player certain survival when it is my pick right now", () => {
+  it("measures survival against my following pick when I am on the clock", () => {
+    // Survival to my *current* pick is trivially 1 and tells me nothing; the
+    // decision-relevant question is whether the player lasts to pick 20.
+    const set = buildSet();
+    expect(set.waitPickNumber).toBe(20);
+    for (const entry of set.recommendations) {
+      expect(entry.survivalToNextTurn).toBeLessThan(1);
+    }
+  });
+
+  it("measures survival against my next pick when I am not on the clock", () => {
+    const set = buildSet({
+      clock: { ...CLOCK, currentOverallPick: 1, isMyPick: false, picksUntilNextTurn: 4 },
+    });
+    expect(set.waitPickNumber).toBe(5);
+  });
+
+  it("reports a positional wait cost shared by every player at the position", () => {
+    const result = build();
+    const rbs = result.filter((entry) => entry.player.position === "RB");
+    expect(rbs.length).toBeGreaterThan(1);
+    for (const rb of rbs) {
+      expect(rb.positionWaitCost).toBeCloseTo(rbs[0].positionWaitCost, 6);
+    }
+  });
+
+  it("never reports a negative positional wait cost for a healthy pool", () => {
+    // The best available now cannot be worse than the expected best later.
     for (const entry of build()) {
-      expect(entry.survivalToNextTurn).toBe(1);
+      expect(entry.positionWaitCost).toBeGreaterThanOrEqual(-1e-6);
     }
   });
 
@@ -114,13 +147,14 @@ describe("buildRecommendations", () => {
   });
 
   it("returns an empty list when my slot is unknown", () => {
-    const result = build({
+    const set = buildSet({
       clock: {
         ...CLOCK, mySlot: null, nextPickNumber: null,
         followingPickNumber: null, picksUntilNextTurn: null, isMyPick: false,
       },
     });
-    expect(result).toEqual([]);
+    expect(set.recommendations).toEqual([]);
+    expect(set.waitPickNumber).toBeNull();
   });
 
   it("returns an empty list when the draft is over", () => {
@@ -128,6 +162,16 @@ describe("buildRecommendations", () => {
       clock: { ...CLOCK, nextPickNumber: null, followingPickNumber: null },
     });
     expect(result).toEqual([]);
+  });
+
+  it("treats the final pick of the draft as nothing left to wait for", () => {
+    // On the clock with no following pick: waiting is not an option, so every
+    // player's survival is zero rather than undefined.
+    const set = buildSet({ clock: { ...CLOCK, followingPickNumber: null } });
+    expect(set.waitPickNumber).toBeNull();
+    for (const entry of set.recommendations) {
+      expect(entry.survivalToNextTurn).toBe(0);
+    }
   });
 
   it("honours the limit", () => {

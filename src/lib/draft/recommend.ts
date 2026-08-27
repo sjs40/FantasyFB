@@ -12,15 +12,37 @@ import { classifyUrgency, expectedBestVorp, type UrgencyLabel } from "./waitValu
 export interface Recommendation {
   player: MergedPlayer;
   liveVorp: number;
-  /** Chance the player is still there at my next pick. */
+  /**
+   * Chance the player is still on the board at the turn I would be waiting
+   * for — my following pick if I am on the clock now, my next pick otherwise.
+   * Measuring against my current pick would trivially be 1 and tell me
+   * nothing.
+   */
   survivalToNextTurn: number;
   expectedBestNextAtPosition: number;
+  /**
+   * What passing on this specific player costs: his value now against the
+   * expected best at his position next turn. Negative means a better option
+   * is already on the board, so passing on him costs nothing.
+   */
   evLostByWaiting: number;
+  /**
+   * Cost of ignoring the whole position for one turn: the best available here
+   * now against the expected best here next turn. Same for every player at a
+   * position, and the number that actually answers "can I wait on RB?".
+   */
+  positionWaitCost: number;
   needMultiplier: number;
   urgency: number;
   urgencyLabel: UrgencyLabel;
   isLastInTier: boolean;
   pickScore: number;
+}
+
+export interface RecommendationSet {
+  /** The pick these survival odds are measured against. */
+  waitPickNumber: number | null;
+  recommendations: Recommendation[];
 }
 
 /** Bonus applied to the last player in a tier — a real cliff, not a gradient. */
@@ -51,8 +73,10 @@ export function buildRecommendations({
   myRosterCounts: Record<string, number>;
   allPlayers: MergedPlayer[];
   limit?: number;
-}): Recommendation[] {
-  if (clock.mySlot === null || clock.nextPickNumber === null) return [];
+}): RecommendationSet {
+  if (clock.mySlot === null || clock.nextPickNumber === null) {
+    return { waitPickNumber: null, recommendations: [] };
+  }
 
   const demand = computeRemainingStarterDemand({
     livePicks,
@@ -66,24 +90,14 @@ export function buildRecommendations({
   // clock right now, otherwise our next one.
   const waitPick = clock.isMyPick ? clock.followingPickNumber : clock.nextPickNumber;
 
-  const survivalToNext = new Map<number, number>();
   const survivalToWait = new Map<number, number>();
   for (const player of available) {
-    const centre = draftCentre(player);
-    survivalToNext.set(
-      player.espnId,
-      survivalProbability({
-        adp: centre,
-        targetPick: clock.nextPickNumber,
-        currentPick: clock.currentOverallPick,
-      }),
-    );
     survivalToWait.set(
       player.espnId,
       waitPick === null
         ? 0
         : survivalProbability({
-            adp: centre,
+            adp: draftCentre(player),
             targetPick: waitPick,
             currentPick: clock.currentOverallPick,
           }),
@@ -98,6 +112,7 @@ export function buildRecommendations({
   }
 
   const expectedBestByPosition = new Map<Position, number>();
+  const bestNowByPosition = new Map<Position, number>();
   const lastInTierIds = new Set<number>();
   for (const [position, list] of byPosition) {
     expectedBestByPosition.set(
@@ -107,6 +122,13 @@ export function buildRecommendations({
           vorp: liveVorpByEspnId.get(player.espnId) ?? 0,
           survival: survivalToWait.get(player.espnId) ?? 0,
         })),
+      ),
+    );
+    bestNowByPosition.set(
+      position,
+      list.reduce(
+        (best, player) => Math.max(best, liveVorpByEspnId.get(player.espnId) ?? 0),
+        Number.NEGATIVE_INFINITY,
       ),
     );
 
@@ -137,9 +159,11 @@ export function buildRecommendations({
     return {
       player,
       liveVorp,
-      survivalToNextTurn: survivalToNext.get(player.espnId) ?? 0,
+      survivalToNextTurn: waitSurvival,
       expectedBestNextAtPosition,
       evLostByWaiting,
+      positionWaitCost:
+        (bestNowByPosition.get(player.position) ?? 0) - expectedBestNextAtPosition,
       needMultiplier,
       urgency,
       urgencyLabel: classifyUrgency({
@@ -154,5 +178,9 @@ export function buildRecommendations({
   });
 
   recommendations.sort((a, b) => b.pickScore - a.pickScore);
-  return limit === undefined ? recommendations : recommendations.slice(0, limit);
+  return {
+    waitPickNumber: waitPick,
+    recommendations:
+      limit === undefined ? recommendations : recommendations.slice(0, limit),
+  };
 }
