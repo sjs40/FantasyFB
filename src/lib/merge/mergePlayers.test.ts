@@ -14,6 +14,7 @@ describe("mergePlayers", () => {
       espnAdp: null,
       projectedPoints: 300,
       injuryStatus: null,
+      seasonOutlook: null,
     },
     {
       espnId: 2,
@@ -24,6 +25,7 @@ describe("mergePlayers", () => {
       espnAdp: null,
       projectedPoints: 150,
       injuryStatus: null,
+      seasonOutlook: null,
     },
     {
       espnId: 3,
@@ -34,6 +36,7 @@ describe("mergePlayers", () => {
       espnAdp: null,
       projectedPoints: 180,
       injuryStatus: null,
+      seasonOutlook: null,
     },
   ];
 
