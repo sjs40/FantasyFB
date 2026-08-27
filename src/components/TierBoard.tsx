@@ -1,8 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { MergedPlayer, Position } from "@/types/player";
 import type { PlayerLinks } from "@/lib/relationships/playerLinks";
+import { getSettings, updateSettings } from "@/lib/settings/storage";
 import { PlayerTable, type SortKey, type SortState } from "./PlayerTable";
 
 type TabValue = "ALL" | Position;
@@ -45,6 +46,29 @@ export function TierBoard({
   const [activePosition, setActivePosition] = useState<TabValue>("RB");
   const [sortState, setSortState] = useState<SortState>({ key: "rank", direction: "asc" });
   const [searchQuery, setSearchQuery] = useState("");
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      const saved = getSettings();
+      if (saved.activeTab && TABS.includes(saved.activeTab as TabValue)) {
+        setActivePosition(saved.activeTab as TabValue);
+      }
+      const savedSort = saved.sortState;
+      const validSortKey = savedSort && Object.prototype.hasOwnProperty.call(DEFAULT_DIRECTION, savedSort.key);
+      if (validSortKey && (savedSort?.direction === "asc" || savedSort?.direction === "desc")) {
+        setSortState({ key: savedSort.key as SortKey, direction: savedSort.direction });
+      }
+      setSettingsLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    updateSettings({ activeTab: activePosition, sortState });
+  }, [activePosition, settingsLoaded, sortState]);
+
   function handleSortChange(key: SortKey) {
     setSortState((current) =>
       current.key === key

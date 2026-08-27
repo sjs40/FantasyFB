@@ -3,7 +3,8 @@
 import { estimateAvailability } from "@/lib/draftSlots/availability";
 import { getSnakePickNumbers } from "@/lib/draftSlots/snakeOrder";
 import type { MergedPlayer } from "@/types/player";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { getSettings, updateSettings } from "@/lib/settings/storage";
 
 const AVAILABILITY_STYLES = {
   "likely-available": "text-emerald-400",
@@ -23,6 +24,23 @@ export function ScenarioPlanner({
   teamCount: number;
 }) {
   const [draftSlot, setDraftSlot] = useState(1);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      const saved = getSettings().draftSlot;
+      if (typeof saved === "number" && Number.isFinite(saved)) {
+        setDraftSlot(Math.min(teamCount, Math.max(1, Math.trunc(saved))));
+      }
+      setSettingsLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, [teamCount]);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    updateSettings({ draftSlot });
+  }, [draftSlot, settingsLoaded]);
+
   const picks = useMemo(
     () => getSnakePickNumbers(draftSlot, teamCount, 3),
     [draftSlot, teamCount],

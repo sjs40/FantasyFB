@@ -7,6 +7,7 @@ import type { DraftPick } from "@/lib/espn/draft";
 import type { TeamInfo } from "@/lib/espn/league";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
 import { getWatchlist, type WatchlistEntry } from "@/lib/watchlist/storage";
+import { getSettings, updateSettings } from "@/lib/settings/storage";
 import { computeTeamGrades } from "@/lib/valuation/teamGrades";
 import { TeamGrades } from "@/components/TeamGrades";
 
@@ -27,6 +28,21 @@ export default function DraftPage() {
   const [syncError, setSyncError] = useState<string | null>(null);
   const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
   const [myTeamId, setMyTeamId] = useState(-1);
+  const [settingsLoaded, setSettingsLoaded] = useState(false);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      const saved = getSettings().myTeamId;
+      if (typeof saved === "number" && Number.isFinite(saved)) setMyTeamId(saved);
+      setSettingsLoaded(true);
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
+  }, []);
+
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    updateSettings({ myTeamId });
+  }, [myTeamId, settingsLoaded]);
 
   const teamGrades = useMemo(
     () => computeTeamGrades(livePicks, players ?? [], teams),
