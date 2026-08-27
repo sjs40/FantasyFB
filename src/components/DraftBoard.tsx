@@ -5,6 +5,7 @@ import type { DraftPick } from "@/lib/espn/draft";
 import { detectRunAlerts, detectTierDepletion } from "@/lib/suggestions/runAlerts";
 import { scoreForNeed } from "@/lib/suggestions/needScore";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
+import type { WatchlistEntry } from "@/lib/watchlist/storage";
 import { RunAlerts } from "./RunAlerts";
 
 const DEFAULT_TEAM_ID = 0;
@@ -14,14 +15,21 @@ export function DraftBoard({
   rosterSlots,
   livePicks,
   syncError,
+  watchlistEntries,
 }: {
   players: MergedPlayer[];
   rosterSlots: RosterSlotCounts;
   livePicks: DraftPick[];
   syncError: string | null;
+  watchlistEntries: WatchlistEntry[];
 }) {
   const [manualDraftedIds, setManualDraftedIds] = useState<Set<number>>(new Set());
   const [myTeamId, setMyTeamId] = useState(DEFAULT_TEAM_ID);
+
+  const doNotDraftIds = useMemo(
+    () => new Set(watchlistEntries.filter((entry) => entry.flag === "do-not-draft").map((entry) => entry.espnId)),
+    [watchlistEntries],
+  );
 
   const draftedIds = useMemo(() => {
     const ids = new Set<number>(
@@ -34,8 +42,8 @@ export function DraftBoard({
   }, [livePicks, manualDraftedIds]);
 
   const availablePlayers = useMemo(
-    () => players.filter((player) => !draftedIds.has(player.espnId)),
-    [players, draftedIds],
+    () => players.filter((player) => !draftedIds.has(player.espnId) && !doNotDraftIds.has(player.espnId)),
+    [players, draftedIds, doNotDraftIds],
   );
 
   const myRosterCounts = useMemo(() => {

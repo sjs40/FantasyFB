@@ -6,6 +6,7 @@ import { OpponentTracker } from "@/components/OpponentTracker";
 import type { DraftPick } from "@/lib/espn/draft";
 import type { TeamInfo } from "@/lib/espn/league";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
+import { getWatchlist, type WatchlistEntry } from "@/lib/watchlist/storage";
 
 interface LeagueResponse {
   rosterSlots: RosterSlotCounts;
@@ -13,6 +14,7 @@ interface LeagueResponse {
 }
 
 const POLL_INTERVAL_MS = 3_000;
+const LEAGUE_ID = "1234567";
 
 export default function DraftPage() {
   const [players, setPlayers] = useState<MergedPlayer[] | null>(null);
@@ -21,6 +23,7 @@ export default function DraftPage() {
   const [livePicks, setLivePicks] = useState<DraftPick[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [watchlistEntries, setWatchlistEntries] = useState<WatchlistEntry[]>([]);
 
   useEffect(() => {
     let cancelled = false;
@@ -53,6 +56,13 @@ export default function DraftPage() {
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => {
+      setWatchlistEntries(getWatchlist(LEAGUE_ID));
+    }, 0);
+    return () => window.clearTimeout(timeoutId);
   }, []);
 
   useEffect(() => {
@@ -105,6 +115,7 @@ export default function DraftPage() {
               rosterSlots={rosterSlots}
               livePicks={livePicks}
               syncError={syncError}
+              watchlistEntries={watchlistEntries}
             />
             <OpponentTracker players={players} teams={teams} livePicks={livePicks} />
           </div>

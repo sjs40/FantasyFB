@@ -53,6 +53,10 @@ export default function PreDraftBoardPage() {
     () => new Set(watchlistEntries.filter((entry) => entry.flag === "star").map((entry) => entry.espnId)),
     [watchlistEntries],
   );
+  const doNotDraftIds = useMemo(
+    () => new Set(watchlistEntries.filter((entry) => entry.flag === "do-not-draft").map((entry) => entry.espnId)),
+    [watchlistEntries],
+  );
 
   function toggleStar(espnId: number) {
     const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
@@ -67,6 +71,27 @@ export default function PreDraftBoardPage() {
       });
     }
 
+    setWatchlistEntries(getWatchlist(LEAGUE_ID));
+  }
+
+  function toggleDoNotDraft(espnId: number) {
+    const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
+    if (existing?.flag === "do-not-draft") {
+      removeWatchlistEntry(LEAGUE_ID, espnId);
+    } else {
+      setWatchlistEntry(LEAGUE_ID, {
+        espnId,
+        flag: "do-not-draft",
+        note: existing?.note ?? "",
+      });
+    }
+    setWatchlistEntries(getWatchlist(LEAGUE_ID));
+  }
+
+  function updateNote(espnId: number, note: string) {
+    const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
+    if (!existing) return;
+    setWatchlistEntry(LEAGUE_ID, { ...existing, note });
     setWatchlistEntries(getWatchlist(LEAGUE_ID));
   }
 
@@ -115,11 +140,15 @@ export default function PreDraftBoardPage() {
                 players={players}
                 starredIds={starredIds}
                 onToggleStar={toggleStar}
+                doNotDraftIds={doNotDraftIds}
+                onToggleDoNotDraft={toggleDoNotDraft}
               />
               <WatchlistPanel
                 players={players}
                 entries={watchlistEntries}
                 onToggleStar={toggleStar}
+                onToggleDoNotDraft={toggleDoNotDraft}
+                onUpdateNote={updateNote}
               />
             </div>
             <ScenarioPlanner players={players} teamCount={12} />

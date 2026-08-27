@@ -10,10 +10,14 @@ export function TierBoard({
   players,
   starredIds,
   onToggleStar,
+  doNotDraftIds,
+  onToggleDoNotDraft,
 }: {
   players: MergedPlayer[];
   starredIds: Set<number>;
   onToggleStar: (espnId: number) => void;
+  doNotDraftIds: Set<number>;
+  onToggleDoNotDraft: (espnId: number) => void;
 }) {
   const [activePosition, setActivePosition] = useState<Position>("RB");
   const filteredPlayers = useMemo(
@@ -51,6 +55,8 @@ export function TierBoard({
         players={filteredPlayers}
         starredIds={starredIds}
         onToggleStar={onToggleStar}
+        doNotDraftIds={doNotDraftIds}
+        onToggleDoNotDraft={onToggleDoNotDraft}
       />
     </section>
   );

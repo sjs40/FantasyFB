@@ -6,10 +6,14 @@ export function PlayerTable({
   players,
   starredIds,
   onToggleStar,
+  doNotDraftIds,
+  onToggleDoNotDraft,
 }: {
   players: MergedPlayer[];
   starredIds: Set<number>;
   onToggleStar: (espnId: number) => void;
+  doNotDraftIds: Set<number>;
+  onToggleDoNotDraft: (espnId: number) => void;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -17,6 +21,7 @@ export function PlayerTable({
         <thead className="bg-slate-900 text-xs uppercase tracking-wider text-slate-400">
           <tr>
             <th className="w-12 p-3"><span className="sr-only">Watchlist</span></th>
+            <th className="w-12 p-3"><span className="sr-only">Do not draft</span></th>
             <th className="p-3">Tier</th>
             <th className="p-3">Player</th>
             <th className="p-3">Pos</th>
@@ -30,6 +35,7 @@ export function PlayerTable({
         <tbody className="divide-y divide-slate-800">
           {players.map((player) => {
             const isStarred = starredIds.has(player.espnId);
+            const isDoNotDraft = doNotDraftIds.has(player.espnId);
 
             return (
               <tr
@@ -53,6 +59,21 @@ export function PlayerTable({
                     }
                   >
                     {isStarred ? "★" : "☆"}
+                  </button>
+                </td>
+                <td className="p-3">
+                  <button
+                    type="button"
+                    aria-label={`${isDoNotDraft ? "Remove" : "Add"} ${player.fullName} ${isDoNotDraft ? "from" : "to"} do-not-draft`}
+                    aria-pressed={isDoNotDraft}
+                    onClick={() => onToggleDoNotDraft(player.espnId)}
+                    className={
+                      isDoNotDraft
+                        ? "text-lg leading-none text-rose-400"
+                        : "text-lg leading-none text-slate-600 hover:text-rose-400"
+                    }
+                  >
+                    ⚑
                   </button>
                 </td>
                 <td className="p-3 font-medium text-cyan-300">{player.tier}</td>
