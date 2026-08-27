@@ -7,9 +7,20 @@
  * drafts by scripts/calibrate-adp-sigma.ts. Calibration deliberately does not
  * run at request time — the draft board must not depend on a network call to
  * historical endpoints during the one hour of the year it matters.
+ *
+ * Fitted 2026-08-27 over 229 non-autodrafted picks inside the draftable range
+ * (rank <= 192), measured against ESPN preseason PPR rank. Observed spread ran
+ * from sd 14.1 in the top 24 to sd 30.6 by rank 156 — this league is less
+ * predictable than a big-market ADP would suggest, which is exactly why the
+ * numbers come from its own drafts rather than a textbook constant.
+ *
+ * Cross-checked against 2024's uncorrupted ADP (2025's is a flat 170.0 for
+ * every player): that independent fit gives intercept 16.24 / slope 0.098 on
+ * roughly half the sample. The two agree within ~15%, so the larger rank-based
+ * fit is used here.
  */
-export const ADP_SIGMA_INTERCEPT = 3.0;
-export const ADP_SIGMA_SLOPE = 0.16;
+export const ADP_SIGMA_INTERCEPT = 14.0;
+export const ADP_SIGMA_SLOPE = 0.112;
 
 const MIN_SIGMA = 1.5;
 

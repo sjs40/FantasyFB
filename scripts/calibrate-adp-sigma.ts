@@ -14,13 +14,19 @@
 import { getAvailableHistory } from "../src/lib/espn/history";
 import { getPreseasonRanks } from "../src/lib/espn/historicalRanks";
 
-const CURRENT_TEAM_COUNT = 12;
+/**
+ * Only ranks inside the draftable universe are fitted. Beyond the last pick
+ * the sample is selection-biased: a player ranked 300 only appears if someone
+ * reached for them, so the observed spread is an artefact of who got drafted
+ * rather than of draft-day uncertainty.
+ */
+const MAX_FITTED_RANK = 192;
 
 const BUCKETS = [
   { label: "  1-24", min: 1, max: 24 },
   { label: " 25-60", min: 25, max: 60 },
   { label: "61-120", min: 61, max: 120 },
-  { label: "  121+", min: 121, max: Number.POSITIVE_INFINITY },
+  { label: "121-192", min: 121, max: MAX_FITTED_RANK },
 ];
 
 async function main() {
@@ -45,15 +51,16 @@ async function main() {
 
   for (const draft of drafts) {
     const ranks = await getPreseasonRanks(leagueId, draft.seasonId, 600);
-    // Rescale pick numbers so an 8-team draft is comparable to a 12-team one.
-    const scale = CURRENT_TEAM_COUNT / draft.teamCount;
     let used = 0;
 
     for (const pick of draft.picks) {
       if (pick.autoDrafted) continue;
       const rank = ranks.get(pick.playerId);
-      if (rank === undefined || rank >= 9999) continue;
-      samples.push({ expected: rank, actual: pick.overallPickNumber * scale });
+      if (rank === undefined || rank > MAX_FITTED_RANK) continue;
+      // No league-size scaling here: the Nth-best player goes around Nth
+      // overall regardless of how many teams are in the league, so rank and
+      // overall pick number are already on the same scale.
+      samples.push({ expected: rank, actual: pick.overallPickNumber });
       used += 1;
     }
     console.log(

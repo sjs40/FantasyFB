@@ -1,14 +1,6 @@
 import type { Position } from "@/types/player";
 import { espnFetch } from "./client";
-
-const POSITION_ID_MAP: Record<number, Position> = {
-  1: "QB",
-  2: "RB",
-  3: "WR",
-  4: "TE",
-  5: "K",
-  16: "DST",
-};
+import { POSITION_ID_MAP } from "./positions";
 
 const PRO_TEAM_MAP: Record<number, string> = {
   0: "FA",
