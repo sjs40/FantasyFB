@@ -2,13 +2,16 @@
 
 import { useMemo, useState } from "react";
 import type { DraftPick } from "@/lib/espn/draft";
+import { assignRosterSlots } from "@/lib/draftSlots/assignRosterSlots";
 import { detectRunAlerts, detectTierDepletion } from "@/lib/suggestions/runAlerts";
 import { scoreForNeed } from "@/lib/suggestions/needScore";
+import type { TeamInfo } from "@/lib/espn/league";
 import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
 import type { WatchlistEntry } from "@/lib/watchlist/storage";
+import { MyRosterPanel } from "./MyRosterPanel";
 import { RunAlerts } from "./RunAlerts";
 
-const DEFAULT_TEAM_ID = 0;
+const DEFAULT_TEAM_ID = -1;
 
 export function DraftBoard({
   players,
@@ -16,15 +19,22 @@ export function DraftBoard({
   livePicks,
   syncError,
   watchlistEntries,
+  teams,
 }: {
   players: MergedPlayer[];
   rosterSlots: RosterSlotCounts;
   livePicks: DraftPick[];
   syncError: string | null;
   watchlistEntries: WatchlistEntry[];
+  teams: TeamInfo[];
 }) {
   const [manualDraftedIds, setManualDraftedIds] = useState<Set<number>>(new Set());
   const [myTeamId, setMyTeamId] = useState(DEFAULT_TEAM_ID);
+
+  const rosterAssignments = useMemo(
+    () => assignRosterSlots(livePicks, players, myTeamId, rosterSlots),
+    [livePicks, players, myTeamId, rosterSlots],
+  );
 
   const doNotDraftIds = useMemo(
     () => new Set(watchlistEntries.filter((entry) => entry.flag === "do-not-draft").map((entry) => entry.espnId)),
@@ -112,17 +122,21 @@ export function DraftBoard({
             <h2 className="mt-1 text-2xl font-bold">Draft room board</h2>
           </div>
           <label className="text-sm text-slate-300">
-            <span className="mr-2">Your ESPN team ID</span>
-            <input
-              type="number"
+            <span className="mr-2">Your team</span>
+            <select
               value={myTeamId}
               onChange={(event) => setMyTeamId(Number(event.target.value))}
-              className="w-24 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
-            />
+              className="max-w-56 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+            >
+              <option value={-1}>Select your team…</option>
+              {teams.map((team) => (
+                <option key={team.teamId} value={team.teamId}>{team.teamName}</option>
+              ))}
+            </select>
           </label>
         </div>
         <p className="mt-3 text-sm text-slate-400">
-          Polling ESPN every 5 seconds. {livePicks.filter((pick) => pick.playerId !== null).length} picks resolved.
+          Polling ESPN every 3 seconds. {livePicks.filter((pick) => pick.playerId !== null).length} picks resolved.
         </p>
       </div>
 
@@ -133,6 +147,8 @@ export function DraftBoard({
       )}
 
       <RunAlerts alerts={alerts} />
+
+      {myTeamId > 0 && <MyRosterPanel assignments={rosterAssignments} />}
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
         <h2 className="mb-1 text-lg font-semibold">Best available</h2>

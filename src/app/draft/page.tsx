@@ -116,6 +116,7 @@ export default function DraftPage() {
               livePicks={livePicks}
               syncError={syncError}
               watchlistEntries={watchlistEntries}
+              teams={teams}
             />
             <OpponentTracker players={players} teams={teams} livePicks={livePicks} />
           </div>
