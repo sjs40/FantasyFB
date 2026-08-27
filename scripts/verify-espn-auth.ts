@@ -4,8 +4,15 @@ import { espnFetch } from "../src/lib/espn/client";
 dotenv.config({ path: ".env.local" });
 
 async function main() {
-  const leagueId = process.env.ESPN_LEAGUE_ID ?? "1234567";
-  const seasonId = Number(process.env.ESPN_SEASON_ID ?? "2026");
+  const leagueId = process.env.ESPN_LEAGUE_ID;
+  const seasonId = Number(process.env.ESPN_SEASON_ID);
+
+  if (!leagueId || !Number.isFinite(seasonId)) {
+    console.error(
+      "Missing ESPN_LEAGUE_ID or ESPN_SEASON_ID in .env.local — copy .env.example and fill in your league's values.",
+    );
+    process.exit(1);
+  }
 
   try {
     const data = await espnFetch(leagueId, seasonId, { view: ["mSettings"] });

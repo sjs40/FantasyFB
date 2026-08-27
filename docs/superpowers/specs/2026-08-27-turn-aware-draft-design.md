@@ -19,7 +19,7 @@ Add three capabilities to the existing ESPN draft companion:
 
 ## Verified data foundation
 
-Every claim below was confirmed against the live league (ID `1234567`)
+Every claim below was confirmed against the live league
 before this design was written.
 
 | Fact | Value | Source |

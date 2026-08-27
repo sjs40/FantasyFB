@@ -17,8 +17,6 @@ import {
 } from "@/lib/watchlist/storage";
 import { useEffect, useMemo, useState } from "react";
 
-const LEAGUE_ID = "1234567";
-
 export default function PreDraftBoardPage() {
   const [players, setPlayers] = useState<MergedPlayer[] | null>(null);
   const [leagueSettings, setLeagueSettings] = useState<LeagueSettings | null>(null);
@@ -63,13 +61,16 @@ export default function PreDraftBoardPage() {
       .catch((fetchError: unknown) => setError(String(fetchError)));
   }, []);
 
+  const leagueId = leagueSettings?.leagueId ?? null;
+
   useEffect(() => {
+    if (!leagueId) return;
     const timeoutId = window.setTimeout(() => {
-      setWatchlistEntries(getWatchlist(LEAGUE_ID));
+      setWatchlistEntries(getWatchlist(leagueId));
     }, 0);
 
     return () => window.clearTimeout(timeoutId);
-  }, []);
+  }, [leagueId]);
 
   const starredIds = useMemo(
     () => new Set(watchlistEntries.filter((entry) => entry.flag === "star").map((entry) => entry.espnId)),
@@ -82,40 +83,43 @@ export default function PreDraftBoardPage() {
   const linksByEspnId = useMemo(() => (players ? buildPlayerLinks(players) : new Map()), [players]);
 
   function toggleStar(espnId: number) {
+    if (!leagueId) return;
     const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
 
     if (existing?.flag === "star") {
-      removeWatchlistEntry(LEAGUE_ID, espnId);
+      removeWatchlistEntry(leagueId, espnId);
     } else {
-      setWatchlistEntry(LEAGUE_ID, {
+      setWatchlistEntry(leagueId, {
         espnId,
         flag: "star",
         note: existing?.note ?? "",
       });
     }
 
-    setWatchlistEntries(getWatchlist(LEAGUE_ID));
+    setWatchlistEntries(getWatchlist(leagueId));
   }
 
   function toggleDoNotDraft(espnId: number) {
+    if (!leagueId) return;
     const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
     if (existing?.flag === "do-not-draft") {
-      removeWatchlistEntry(LEAGUE_ID, espnId);
+      removeWatchlistEntry(leagueId, espnId);
     } else {
-      setWatchlistEntry(LEAGUE_ID, {
+      setWatchlistEntry(leagueId, {
         espnId,
         flag: "do-not-draft",
         note: existing?.note ?? "",
       });
     }
-    setWatchlistEntries(getWatchlist(LEAGUE_ID));
+    setWatchlistEntries(getWatchlist(leagueId));
   }
 
   function updateNote(espnId: number, note: string) {
+    if (!leagueId) return;
     const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
     if (!existing) return;
-    setWatchlistEntry(LEAGUE_ID, { ...existing, note });
-    setWatchlistEntries(getWatchlist(LEAGUE_ID));
+    setWatchlistEntry(leagueId, { ...existing, note });
+    setWatchlistEntries(getWatchlist(leagueId));
   }
 
   return (
@@ -123,7 +127,7 @@ export default function PreDraftBoardPage() {
       <div className="mx-auto max-w-7xl">
         <header className="mb-8 border-b border-slate-800 pb-6">
           <p className="mb-2 text-sm font-semibold tracking-[0.18em] text-cyan-300 uppercase">
-            ESPN League 1234567
+            {leagueId ? `ESPN League ${leagueId}` : "ESPN League"}
           </p>
           <div className="flex flex-wrap items-start justify-between gap-4">
             <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">

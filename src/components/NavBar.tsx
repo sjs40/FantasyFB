@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 const NAV_LINKS = [
   { href: "/", label: "Pre-Draft Board" },
   { href: "/draft", label: "In-Draft Companion" },
+  { href: "/opponents", label: "Opponents" },
+  { href: "/simulator", label: "Simulator" },
 ];
 
 export function NavBar() {

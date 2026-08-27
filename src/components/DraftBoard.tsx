@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import type { DraftPick } from "@/lib/espn/draft";
 import { assignRosterSlots } from "@/lib/draftSlots/assignRosterSlots";
 import { classifyPickValue, type PickValueLabel } from "@/lib/draftSlots/reachValue";
@@ -31,7 +31,8 @@ export function DraftBoard({
   watchlistEntries,
   teams,
   myTeamId,
-  onTeamIdChange,
+  manualDraftedIds,
+  onMarkDrafted,
 }: {
   players: MergedPlayer[];
   rosterSlots: RosterSlotCounts;
@@ -40,10 +41,10 @@ export function DraftBoard({
   watchlistEntries: WatchlistEntry[];
   teams: TeamInfo[];
   myTeamId: number;
-  onTeamIdChange: (teamId: number) => void;
+  /** Owned by the page so every panel sees the same available pool. */
+  manualDraftedIds: Set<number>;
+  onMarkDrafted: (espnId: number) => void;
 }) {
-  const [manualDraftedIds, setManualDraftedIds] = useState<Set<number>>(new Set());
-
   const rosterAssignments = useMemo(
     () => assignRosterSlots(livePicks, players, myTeamId, rosterSlots),
     [livePicks, players, myTeamId, rosterSlots],
@@ -126,39 +127,8 @@ export function DraftBoard({
     ...detectTierDepletion(remainingByPosition),
   ];
 
-  function markDraftedManually(espnId: number) {
-    setManualDraftedIds((previous) => new Set(previous).add(espnId));
-  }
-
   return (
     <section className="space-y-5">
-      <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold tracking-[0.18em] text-cyan-300 uppercase">
-              Live companion
-            </p>
-            <h2 className="mt-1 text-2xl font-bold">Draft room board</h2>
-          </div>
-          <label className="text-sm text-slate-300">
-            <span className="mr-2">Your team</span>
-            <select
-              value={myTeamId}
-              onChange={(event) => onTeamIdChange(Number(event.target.value))}
-              className="max-w-56 rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
-            >
-              <option value={-1}>Select your team…</option>
-              {teams.map((team) => (
-                <option key={team.teamId} value={team.teamId}>{team.teamName}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-        <p className="mt-3 text-sm text-slate-400">
-          Polling ESPN every 3 seconds. {livePicks.filter((pick) => pick.playerId !== null).length} picks resolved.
-        </p>
-      </div>
-
       {syncError && (
         <p className="rounded-lg border border-rose-900 bg-rose-950/50 p-3 text-sm text-rose-200">
           Live sync error ({syncError}) — use manual mark-as-drafted below.
@@ -204,7 +174,7 @@ export function DraftBoard({
                 )}
                 <button
                   type="button"
-                  onClick={() => markDraftedManually(player.espnId)}
+                  onClick={() => onMarkDrafted(player.espnId)}
                   className="text-xs text-slate-400 underline decoration-slate-600 underline-offset-2 hover:text-slate-100"
                 >
                   Mark drafted

@@ -12,7 +12,7 @@ const SLOT_ID_MAP: Record<string, keyof RosterSlotCounts> = {
   "23": "FLEX",
 };
 
-export interface LeagueSettings {
+export interface LeagueSettings extends DraftSettingsSummary {
   leagueId: string;
   seasonId: number;
   teamCount: number;
@@ -20,6 +20,43 @@ export interface LeagueSettings {
   teams: TeamInfo[];
   scoringSettings: ScoringSettings;
   scoringWarnings: string[];
+}
+
+export interface DraftSettingsSummary {
+  /** Team ids in draft-slot order — index 0 holds slot 1. */
+  pickOrder: number[];
+  draftDate: number | null;
+  draftType: string | null;
+  /** Total rounds, i.e. one pick per roster spot. */
+  rounds: number;
+}
+
+interface RawDraftSettings {
+  type?: string;
+  date?: number;
+  pickOrder?: number[];
+}
+
+export function parseDraftSettings(
+  raw: RawDraftSettings | undefined,
+  rosterSlots: RosterSlotCounts,
+): DraftSettingsSummary {
+  const rounds =
+    rosterSlots.QB +
+    rosterSlots.RB +
+    rosterSlots.WR +
+    rosterSlots.TE +
+    rosterSlots.FLEX +
+    rosterSlots.DST +
+    rosterSlots.K +
+    rosterSlots.BENCH;
+
+  return {
+    pickOrder: raw?.pickOrder ?? [],
+    draftDate: raw?.date ?? null,
+    draftType: raw?.type ?? null,
+    rounds,
+  };
 }
 
 export interface TeamInfo {
@@ -66,6 +103,7 @@ interface EspnSettingsResponse {
     scoringSettings: {
       scoringItems: Array<{ statId: number; points: number }>;
     };
+    draftSettings?: RawDraftSettings;
   };
   teams?: Array<{
     id: number;
@@ -126,5 +164,6 @@ export async function getLeagueSettings(
     teams,
     scoringSettings,
     scoringWarnings,
+    ...parseDraftSettings(data.settings.draftSettings, rosterSlots),
   };
 }
