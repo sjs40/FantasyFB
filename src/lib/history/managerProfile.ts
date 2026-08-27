@@ -13,6 +13,16 @@ export const ROUND_BUCKETS: RoundBucket[] = ["1-3", "4-6", "7-10", "11+"];
  */
 export const SHRINKAGE_K = 16;
 
+/**
+ * Reach is only measured on picks inside the draftable universe.
+ *
+ * Rank tracks pick number in the early rounds, but by round 12 a manager is
+ * taking rank-250 players at pick 140 — which scores as a colossal "reach" for
+ * everyone. Capping the rank keeps the measure comparable between managers
+ * instead of just counting who took more late-round fliers.
+ */
+const MAX_REACH_RANK = 192;
+
 const POSITIONS: Position[] = ["QB", "RB", "WR", "TE", "DST", "K"];
 
 export interface CurrentMember {
@@ -33,7 +43,12 @@ export interface ManagerProfile {
   firstRoundByPosition: Partial<Record<Position, number>>;
   /** RB share of RB+WR picks through round 6, shrunk toward the league mean. */
   rbShareThroughRound6: number;
-  /** Positive means they take players earlier than ESPN's preseason rank. */
+  /**
+   * Picks earlier than the league average, relative to preseason rank.
+   * Positive means this manager reaches more than their leaguemates; 0 is
+   * exactly league-average. Absolute reach is not reported because it carries
+   * a large draft-wide bias that says nothing about any individual.
+   */
   reachIndex: number;
   usesLeaguePrior: boolean;
 }
@@ -124,13 +139,15 @@ export function buildManagerProfiles({
     leagueRb + earlyPicks.filter((pick) => pick.position === "WR").length;
   const leagueRbShare = leagueRbWr > 0 ? leagueRb / leagueRbWr : 0.5;
 
-  const rankedPicks = allPicks.filter((pick) => pick.rank !== null);
+  const isReachMeasurable = (pick: UsablePick) =>
+    pick.rank !== null && pick.rank <= MAX_REACH_RANK;
+  const rawReach = (pick: UsablePick) => pick.rank! - pick.overallPickNumber;
+
+  const rankedPicks = allPicks.filter(isReachMeasurable);
   const leagueReach =
     rankedPicks.length > 0
-      ? rankedPicks.reduce(
-          (total, pick) => total + (pick.rank! - pick.overallPickNumber),
-          0,
-        ) / rankedPicks.length
+      ? rankedPicks.reduce((total, pick) => total + rawReach(pick), 0) /
+        rankedPicks.length
       : 0;
 
   const leagueFirstRound: Partial<Record<Position, number>> = {};
@@ -166,7 +183,8 @@ export function buildManagerProfiles({
         positionShareByBucket: { ...leagueShareByBucket },
         firstRoundByPosition: { ...leagueFirstRound },
         rbShareThroughRound6: leagueRbShare,
-        reachIndex: leagueReach,
+        // Relative to the league, an unknown manager is league-average.
+        reachIndex: 0,
         usesLeaguePrior: true,
       };
     }
@@ -219,13 +237,10 @@ export function buildManagerProfiles({
       rbWr,
     );
 
-    const ranked = picks.filter((pick) => pick.rank !== null);
+    const ranked = picks.filter(isReachMeasurable);
     const observedReach =
       ranked.length > 0
-        ? ranked.reduce(
-            (total, pick) => total + (pick.rank! - pick.overallPickNumber),
-            0,
-          ) / ranked.length
+        ? ranked.reduce((total, pick) => total + rawReach(pick), 0) / ranked.length
         : leagueReach;
 
     return {
@@ -238,7 +253,8 @@ export function buildManagerProfiles({
       positionShareByBucket,
       firstRoundByPosition,
       rbShareThroughRound6,
-      reachIndex: shrink(observedReach, leagueReach, ranked.length),
+      // Centred on the league so the number reads as "vs. your leaguemates".
+      reachIndex: shrink(observedReach, leagueReach, ranked.length) - leagueReach,
       usesLeaguePrior: false,
     };
   });

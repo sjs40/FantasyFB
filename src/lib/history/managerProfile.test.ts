@@ -158,12 +158,36 @@ describe("buildManagerProfiles", () => {
     expect(ada.reachIndex).toBeGreaterThan(bo.reachIndex);
   });
 
-  it("pulls a small-sample reach estimate hard toward the league mean", () => {
-    // Ada's three picks average a -2 reach against a league mean of -4; with
-    // n=3 against k=16 the reported value must sit much closer to the league.
+  it("pulls a small-sample reach estimate hard toward league average", () => {
+    // Ada's three picks average a -2 reach against a league mean of -4, so she
+    // reaches slightly more than her leaguemates. With n=3 against k=16 the
+    // reported value must sit very close to 0 (= exactly league average).
     const ada = profiles().find((p) => p.memberId === "{A}")!;
-    expect(ada.reachIndex).toBeLessThan(-3);
-    expect(ada.reachIndex).toBeGreaterThan(-4);
+    expect(ada.reachIndex).toBeGreaterThan(0);
+    expect(ada.reachIndex).toBeLessThan(1);
+  });
+
+  it("reports a member with no history as exactly league-average reach", () => {
+    expect(profiles().find((p) => p.memberId === "{C}")!.reachIndex).toBe(0);
+  });
+
+  it("ignores deep fliers when measuring reach", () => {
+    // A rank-400 player taken at pick 150 is not a 250-pick reach; it is the
+    // shape of every late round. Only picks inside the draftable range count.
+    const deep = [
+      draft(12, [pick("{A}", 150, 13, 900), pick("{B}", 151, 13, 901)]),
+    ];
+    const result = buildManagerProfiles({
+      drafts: deep,
+      positionByPlayerId: new Map<number, Position | null>([
+        [900, "WR"], [901, "WR"],
+      ]),
+      ranksBySeason: new Map([[2025, new Map([[900, 400], [901, 410]])]]),
+      currentMembers: CURRENT,
+    });
+    for (const profile of result) {
+      expect(profile.reachIndex).toBe(0);
+    }
   });
 
   it("keeps position shares within a bucket summing to about 1", () => {
