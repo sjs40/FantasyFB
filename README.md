@@ -88,6 +88,35 @@ Reach is measured against ESPN's **preseason PPR rank** rather than ADP, and is
 reported relative to the league average — see [Data
 caveats](#data-caveats).
 
+### Roster-construction simulator (`/simulator`)
+
+Monte Carlo over your actual league. It drafts forward from a chosen slot with
+every other seat driven by that manager's tendency profile, then scores the
+starting lineup each strategy ends up with. Five strategies are compared —
+anchor RB, hero RB, WR-heavy, zero RB, and best-available as the control.
+
+Per strategy it reports mean and median starting points, the 10th–90th
+percentile range (a strategy's floor and ceiling, which the mean hides), the
+odds of landing a top-5 QB or TE, position mix by round, and how often the
+draft lands in each roster shape.
+
+Design notes worth knowing:
+
+- **Only skill starters are scored** (QB/RB/WR/TE/FLEX). Over a short horizon
+  nobody drafts a defense or kicker, so including those slots would dock every
+  strategy by the same constant.
+- **Position caps scale with the horizon.** Inside ~12 rounds the cap is one QB
+  and one TE, because a second is a wasted pick you never start. A fixed cap
+  produced rosters with 1.8 tight ends that no human would draft.
+- **Opponents blend tendency with the board at half weight.** Letting a
+  32-pick profile drive alone manufactures managers who take a kicker in round
+  two.
+- **Every strategy faces identical seeded opponents**, so the comparison is
+  paired rather than five separate lotteries.
+
+Treat differences between strategies as directional. The opponent model
+inherits the small-sample limits described above.
+
 ## Tech stack
 
 Next.js (App Router) + TypeScript + Tailwind CSS, tested with Vitest. No
