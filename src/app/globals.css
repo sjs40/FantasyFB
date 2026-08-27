@@ -1,26 +1,73 @@
 @import "tailwindcss";
 
+/*
+ * Draft terminal.
+ *
+ * This board is read under a 60-second pick clock, so the visual language is
+ * an instrument panel: near-black ground, hard edges, condensed scoreboard
+ * headings, and tabular numerals that never reflow as values tick.
+ */
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #05070d;
+  --foreground: #e8edf5;
+
+  /* Decision signals. Fill means act, outline means consider, dim means wait. */
+  --signal-now: #ff5d2e;
+  --signal-maybe: #f0b429;
+  --signal-wait: #2dd4a7;
+  --accent: #38e0f0;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-signal-now: var(--signal-now);
+  --color-signal-maybe: var(--signal-maybe);
+  --color-signal-wait: var(--signal-wait);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono-data);
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* Faint grid, like a panel backlight. Sits behind everything, costs nothing. */
+  background-image:
+    linear-gradient(rgba(56, 224, 240, 0.028) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 224, 240, 0.028) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+.font-display {
+  font-family: var(--font-display), ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: 0.01em;
+}
+
+/* Numbers are data, not prose: fixed width so columns hold as picks come in. */
+code,
+kbd,
+samp,
+pre,
+.font-mono {
+  font-family: var(--font-mono-data), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }
