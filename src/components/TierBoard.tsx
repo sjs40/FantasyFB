@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { MergedPlayer, Position } from "@/types/player";
+import type { PlayerLinks } from "@/lib/relationships/playerLinks";
 import { PlayerTable } from "./PlayerTable";
 
 const POSITIONS: Position[] = ["QB", "RB", "WR", "TE", "DST", "K"];
@@ -12,12 +13,14 @@ export function TierBoard({
   onToggleStar,
   doNotDraftIds,
   onToggleDoNotDraft,
+  linksByEspnId,
 }: {
   players: MergedPlayer[];
   starredIds: Set<number>;
   onToggleStar: (espnId: number) => void;
   doNotDraftIds: Set<number>;
   onToggleDoNotDraft: (espnId: number) => void;
+  linksByEspnId?: Map<number, PlayerLinks>;
 }) {
   const [activePosition, setActivePosition] = useState<Position>("RB");
   const filteredPlayers = useMemo(
@@ -57,6 +60,7 @@ export function TierBoard({
         onToggleStar={onToggleStar}
         doNotDraftIds={doNotDraftIds}
         onToggleDoNotDraft={onToggleDoNotDraft}
+        linksByEspnId={linksByEspnId}
       />
     </section>
   );

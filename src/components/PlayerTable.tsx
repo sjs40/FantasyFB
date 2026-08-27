@@ -1,6 +1,7 @@
 "use client";
 
 import type { MergedPlayer } from "@/types/player";
+import type { PlayerLinks } from "@/lib/relationships/playerLinks";
 
 export function PlayerTable({
   players,
@@ -8,12 +9,14 @@ export function PlayerTable({
   onToggleStar,
   doNotDraftIds,
   onToggleDoNotDraft,
+  linksByEspnId,
 }: {
   players: MergedPlayer[];
   starredIds: Set<number>;
   onToggleStar: (espnId: number) => void;
   doNotDraftIds: Set<number>;
   onToggleDoNotDraft: (espnId: number) => void;
+  linksByEspnId?: Map<number, PlayerLinks>;
 }) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-800">
@@ -36,6 +39,14 @@ export function PlayerTable({
           {players.map((player) => {
             const isStarred = starredIds.has(player.espnId);
             const isDoNotDraft = doNotDraftIds.has(player.espnId);
+            const links = linksByEspnId?.get(player.espnId);
+            const linkNote = links?.handcuff != null
+              ? `Handcuff: ${links.handcuff.fullName}`
+              : links?.stackPartners.length
+                ? `Stacks: ${links.stackPartners.map((partner) => partner.fullName).join(", ")}`
+                : links?.stackQb != null
+                  ? `Stacks with: ${links.stackQb.fullName}`
+                  : null;
 
             return (
               <tr
@@ -77,7 +88,10 @@ export function PlayerTable({
                   </button>
                 </td>
                 <td className="p-3 font-medium text-cyan-300">{player.tier}</td>
-                <td className="p-3 font-medium text-slate-100">{player.fullName}</td>
+                <td className="p-3 font-medium text-slate-100">
+                  {player.fullName}
+                  {linkNote && <span className="mt-0.5 block text-xs font-normal text-slate-500">{linkNote}</span>}
+                </td>
                 <td className="p-3 text-slate-300">{player.position}</td>
                 <td className="p-3 text-slate-400">{player.proTeam}</td>
                 <td className="p-3 text-right text-slate-300">{player.espnRankPPR}</td>

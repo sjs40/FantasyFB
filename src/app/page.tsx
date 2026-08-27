@@ -4,6 +4,7 @@ import { TierBoard } from "@/components/TierBoard";
 import { ScenarioPlanner } from "@/components/ScenarioPlanner";
 import { WatchlistPanel } from "@/components/WatchlistPanel";
 import type { LeagueSettings } from "@/lib/espn/league";
+import { buildPlayerLinks } from "@/lib/relationships/playerLinks";
 import type { MergedPlayer } from "@/types/player";
 import {
   getWatchlist,
@@ -57,6 +58,7 @@ export default function PreDraftBoardPage() {
     () => new Set(watchlistEntries.filter((entry) => entry.flag === "do-not-draft").map((entry) => entry.espnId)),
     [watchlistEntries],
   );
+  const linksByEspnId = useMemo(() => (players ? buildPlayerLinks(players) : new Map()), [players]);
 
   function toggleStar(espnId: number) {
     const existing = watchlistEntries.find((entry) => entry.espnId === espnId);
@@ -142,6 +144,7 @@ export default function PreDraftBoardPage() {
                 onToggleStar={toggleStar}
                 doNotDraftIds={doNotDraftIds}
                 onToggleDoNotDraft={toggleDoNotDraft}
+                linksByEspnId={linksByEspnId}
               />
               <WatchlistPanel
                 players={players}

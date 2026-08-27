@@ -3,6 +3,8 @@
 import { useMemo, useState } from "react";
 import type { DraftPick } from "@/lib/espn/draft";
 import { assignRosterSlots } from "@/lib/draftSlots/assignRosterSlots";
+import { classifyPickValue, type PickValueLabel } from "@/lib/draftSlots/reachValue";
+import { buildPlayerLinks } from "@/lib/relationships/playerLinks";
 import { detectRunAlerts, detectTierDepletion } from "@/lib/suggestions/runAlerts";
 import { scoreForNeed } from "@/lib/suggestions/needScore";
 import type { TeamInfo } from "@/lib/espn/league";
@@ -10,8 +12,15 @@ import type { MergedPlayer, RosterSlotCounts } from "@/types/player";
 import type { WatchlistEntry } from "@/lib/watchlist/storage";
 import { MyRosterPanel } from "./MyRosterPanel";
 import { RunAlerts } from "./RunAlerts";
+import { ScarcityChart } from "./ScarcityChart";
 
 const DEFAULT_TEAM_ID = -1;
+const VALUE_STYLES: Record<PickValueLabel, string> = {
+  steal: "text-emerald-400",
+  value: "text-emerald-300",
+  fair: "text-slate-400",
+  reach: "text-rose-400",
+};
 
 export function DraftBoard({
   players,
@@ -83,6 +92,8 @@ export function DraftBoard({
         .slice(0, 20),
     [availablePlayers, myRosterCounts, rosterSlots],
   );
+  const linksByEspnId = useMemo(() => buildPlayerLinks(players), [players]);
+  const currentOverallPick = livePicks.filter((pick) => pick.playerId !== null).length + 1;
 
   const recentPicksByPosition = useMemo(() => {
     return [...livePicks]
@@ -150,18 +161,33 @@ export function DraftBoard({
 
       {myTeamId > 0 && <MyRosterPanel assignments={rosterAssignments} />}
 
+      <ScarcityChart remainingByPosition={remainingByPosition} />
+
       <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
         <h2 className="mb-1 text-lg font-semibold">Best available</h2>
         <p className="mb-4 text-sm text-slate-400">Need-adjusted projected value for your roster.</p>
         <ul className="divide-y divide-slate-800">
-          {suggestions.map(({ player, score }) => (
+          {suggestions.map(({ player, score }) => {
+            const valueLabel = classifyPickValue(player.espnRankPPR, currentOverallPick);
+            const links = linksByEspnId.get(player.espnId);
+            const linkNote = links?.handcuff != null
+              ? `Handcuff: ${links.handcuff.fullName}`
+              : links?.stackPartners.length
+                ? `Stacks: ${links.stackPartners.map((partner) => partner.fullName).join(", ")}`
+                : links?.stackQb != null
+                  ? `Stacks with: ${links.stackQb.fullName}`
+                  : null;
+
+            return (
             <li key={player.espnId} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm">
               <span>
                 <span className="font-medium text-slate-100">{player.fullName}</span>
                 <span className="ml-2 text-slate-400">{player.position} · Tier {player.tier}</span>
+                {linkNote && <span className="mt-0.5 block text-xs text-slate-500">{linkNote}</span>}
               </span>
               <span className="flex items-center gap-3">
                 <span className="font-mono text-cyan-300">{score.toFixed(1)}</span>
+                <span className={`text-xs font-semibold uppercase ${VALUE_STYLES[valueLabel]}`}>{valueLabel}</span>
                 <button
                   type="button"
                   onClick={() => markDraftedManually(player.espnId)}
@@ -171,7 +197,8 @@ export function DraftBoard({
                 </button>
               </span>
             </li>
-          ))}
+            );
+          })}
         </ul>
       </div>
     </section>
