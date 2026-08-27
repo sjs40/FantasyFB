@@ -91,9 +91,14 @@ export function PlayerTable({
                   </button>
                 </td>
                 <td className="p-3 font-medium text-cyan-300">{player.tier}</td>
-                <td className="p-3 font-medium text-slate-100">
-                  {player.fullName}
+                <td className="group relative p-3 font-medium text-slate-100">
+                  <span tabIndex={0} className="outline-none">{player.fullName}</span>
                   {linkNote && <span className="mt-0.5 block text-xs font-normal text-slate-500">{linkNote}</span>}
+                  {player.seasonOutlook && (
+                    <div className="pointer-events-none absolute top-full left-0 z-20 mt-1 w-80 rounded-lg border border-slate-700 bg-slate-950 p-3 text-xs font-normal leading-relaxed text-slate-300 opacity-0 shadow-xl transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                      {player.seasonOutlook}
+                    </div>
+                  )}
                 </td>
                 <td className="p-3 text-slate-300">{player.position}</td>
                 <td className="p-3 text-slate-400">{player.proTeam}</td>

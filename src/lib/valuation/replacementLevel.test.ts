@@ -29,6 +29,7 @@ function player(overrides: Partial<MergedPlayer>): MergedPlayer {
     byeWeek: null,
     ...overrides,
     vorp: overrides.vorp ?? 0,
+    seasonOutlook: overrides.seasonOutlook ?? null,
   };
 }
 

@@ -5,7 +5,7 @@ import type { TeamInfo } from "@/lib/espn/league";
 import type { MergedPlayer } from "@/types/player";
 
 function player(espnId: number, vorp: number): MergedPlayer {
-  return { espnId, fullName: `Player ${espnId}`, position: "RB", proTeam: "FA", espnRankPPR: espnId, espnAdp: null, projectedPoints: 100, injuryStatus: null, consensusRank: null, edge: null, tier: 1, vorp, byeWeek: null };
+  return { espnId, fullName: `Player ${espnId}`, position: "RB", proTeam: "FA", espnRankPPR: espnId, espnAdp: null, projectedPoints: 100, injuryStatus: null, consensusRank: null, edge: null, tier: 1, vorp, byeWeek: null, seasonOutlook: null };
 }
 
 describe("computeTeamGrades", () => {

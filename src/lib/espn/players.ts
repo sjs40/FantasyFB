@@ -55,6 +55,7 @@ export interface EspnPlayer {
   espnAdp: number | null;
   projectedPoints: number;
   injuryStatus: string | null;
+  seasonOutlook: string | null;
 }
 
 interface EspnPlayerRecord {
@@ -72,6 +73,7 @@ interface EspnPlayerRecord {
     }>;
     injuryStatus?: string | null;
     ownership?: { averageDraftPosition?: number };
+    seasonOutlook?: string | null;
   };
 }
 
@@ -122,6 +124,7 @@ export async function getPlayerPool(
         espnAdp: rawAdp && rawAdp > 0 ? rawAdp : null,
         projectedPoints: projected?.appliedTotal ?? 0,
         injuryStatus: player.injuryStatus ?? null,
+        seasonOutlook: player.seasonOutlook ?? null,
       };
     })
     .filter((player): player is EspnPlayer => player !== null)

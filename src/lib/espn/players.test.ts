@@ -10,6 +10,7 @@ const fixture = vi.hoisted(() => ({
         proTeamId: 1,
         draftRanksByRankType: { PPR: { rank: 5 } },
         ownership: { averageDraftPosition: 7.25 },
+        seasonOutlook: "A strong all-around projection.",
         stats: [
           { statSourceId: 1, statSplitTypeId: 0, seasonId: 2025, appliedTotal: 190.2 },
           { statSourceId: 1, statSplitTypeId: 0, seasonId: 2026, appliedTotal: 285.4 },
@@ -50,6 +51,7 @@ describe("getPlayerPool", () => {
       espnAdp: 7.25,
       projectedPoints: 285.4,
       injuryStatus: "ACTIVE",
+      seasonOutlook: "A strong all-around projection.",
     });
     expect(players[1].projectedPoints).toBe(0);
     expect(players[1].position).toBe("TE");
