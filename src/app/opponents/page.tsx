@@ -5,6 +5,16 @@ import { ManagerProfileCard } from "@/components/ManagerProfileCard";
 import { PanelBoundary } from "@/components/PanelBoundary";
 import type { ManagerProfile } from "@/lib/history/managerProfile";
 import type { TeamInfo } from "@/lib/espn/league";
+import type { Position } from "@/types/player";
+
+const LEGEND: Array<[Position, string]> = [
+  ["QB", "#fb7185"],
+  ["RB", "#34d399"],
+  ["WR", "#38bdf8"],
+  ["TE", "#fbbf24"],
+  ["DST", "#a78bfa"],
+  ["K", "#64748b"],
+];
 
 interface DraftSummary {
   seasonId: number;
@@ -126,6 +136,21 @@ export default function OpponentsPage() {
                 <li>League size changed across these seasons (8 &rarr; 11 &rarr; 12).</li>
               </ul>
             </section>
+
+            <div className="mb-4 flex flex-wrap items-center gap-3">
+              <span className="font-mono text-[10px] tracking-[0.14em] text-slate-500 uppercase">
+                Positions
+              </span>
+              {LEGEND.map(([position, color]) => (
+                <span key={position} className="flex items-center gap-1.5">
+                  <span
+                    className="inline-block h-2 w-2 rounded-sm"
+                    style={{ backgroundColor: color }}
+                  />
+                  <span className="font-mono text-[11px] text-slate-400">{position}</span>
+                </span>
+              ))}
+            </div>
 
             <PanelBoundary title="Opponent profiles">
               <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
