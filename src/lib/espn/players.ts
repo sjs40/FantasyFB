@@ -67,6 +67,7 @@ interface EspnPlayerRecord {
     stats?: Array<{
       statSourceId: number;
       statSplitTypeId: number;
+      seasonId: number;
       appliedTotal?: number;
     }>;
     injuryStatus?: string | null;
@@ -104,7 +105,10 @@ export async function getPlayerPool(
       if (!position) return null;
 
       const projected = player.stats?.find(
-        (stat) => stat.statSourceId === 1 && stat.statSplitTypeId === 0,
+        (stat) =>
+          stat.statSourceId === 1 &&
+          stat.statSplitTypeId === 0 &&
+          stat.seasonId === seasonId,
       );
 
       return {

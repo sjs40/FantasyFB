@@ -10,7 +10,8 @@ const fixture = vi.hoisted(() => ({
         proTeamId: 1,
         draftRanksByRankType: { PPR: { rank: 5 } },
         stats: [
-          { statSourceId: 1, statSplitTypeId: 0, appliedTotal: 285.4 },
+          { statSourceId: 1, statSplitTypeId: 0, seasonId: 2025, appliedTotal: 190.2 },
+          { statSourceId: 1, statSplitTypeId: 0, seasonId: 2026, appliedTotal: 285.4 },
         ],
         injuryStatus: "ACTIVE",
       },
