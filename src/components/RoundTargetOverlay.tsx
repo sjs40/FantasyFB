@@ -7,11 +7,21 @@ import { useState } from "react";
 
 const POSITIONS: Position[] = ["QB", "RB", "WR", "TE", "DST", "K"];
 
-export function RoundTargetOverlay({ players, teamCount, draftSlot = 1 }: { players: MergedPlayer[]; teamCount: number; draftSlot?: number }) {
+export function RoundTargetOverlay({
+  players,
+  teamCount,
+  draftSlot = null,
+}: {
+  players: MergedPlayer[];
+  teamCount: number;
+  /** Null when the slot is not known yet — better than silently assuming 1. */
+  draftSlot?: number | null;
+}) {
   const [position, setPosition] = useState<Position>("RB");
   const tiers = computeRoundTargets(players, position, teamCount);
   const maxRound = Math.max(1, ...tiers.map((tier) => tier.endRound));
-  const myPicks = getSnakePickNumbers(draftSlot, teamCount, maxRound);
+  const myPicks =
+    draftSlot === null ? [] : getSnakePickNumbers(draftSlot, teamCount, maxRound);
 
   return (
     <section className="rounded-xl border border-slate-800 bg-slate-900/60 p-5">
@@ -37,10 +47,13 @@ export function RoundTargetOverlay({ players, teamCount, draftSlot = 1 }: { play
             </div>
             <p className="mt-1 text-xs text-slate-500">
               {(() => {
+                if (draftSlot === null) {
+                  return "Select your team to see which of your picks land in this range";
+                }
                 const picksInRange = myPicks.slice(tier.startRound - 1, tier.endRound);
                 return picksInRange.length > 0
                   ? `Your pick${picksInRange.length > 1 ? "s" : ""} in this range: #${picksInRange.join(", #")}`
-                  : "Set your pick position in the scenario planner above to see your picks here";
+                  : "None of your picks fall in this range";
               })()}
             </p>
           </li>

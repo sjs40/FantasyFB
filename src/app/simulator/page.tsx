@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PanelBoundary } from "@/components/PanelBoundary";
 import { StrategyOutcomeCard } from "@/components/StrategyOutcomeCard";
 import type { SimulationResult } from "@/lib/sim/runSimulations";
 import type { TeamInfo } from "@/lib/espn/league";
+import { getSettings } from "@/lib/settings/storage";
 
 interface SimulateResponse extends SimulationResult {
   teamCount: number;
@@ -21,11 +22,42 @@ const SIM_CHOICES = [200, 400, 800] as const;
 
 export default function SimulatorPage() {
   const [slot, setSlot] = useState(1);
+  /** Slot the league's published order actually puts this user in. */
+  const [mySlot, setMySlot] = useState<number | null>(null);
   const [rounds, setRounds] = useState(10);
   const [sims, setSims] = useState<number>(400);
   const [data, setData] = useState<SimulateResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    // Deferred so this reads localStorage after hydration rather than during
+    // render, matching how the draft page loads the same setting.
+    const timeoutId = window.setTimeout(() => {
+      void (async () => {
+        const savedTeamId = getSettings().myTeamId;
+        if (typeof savedTeamId !== "number" || savedTeamId <= 0) return;
+        try {
+          const response = await fetch("/api/league");
+          if (!response.ok) return;
+          const league = (await response.json()) as { pickOrder?: number[] };
+          const index = (league.pickOrder ?? []).indexOf(savedTeamId);
+          if (cancelled || index < 0) return;
+          setMySlot(index + 1);
+          setSlot(index + 1);
+        } catch {
+          // Leave the default in place; the selector still works by hand.
+        }
+      })();
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timeoutId);
+    };
+  }, []);
 
   const run = useCallback(async () => {
     setLoading(true);
@@ -88,7 +120,7 @@ export default function SimulatorPage() {
                 (value) => (
                   <option key={value} value={value}>
                     {value}
-                    {value === 1 ? " (yours)" : ""}
+                    {value === mySlot ? " (yours)" : ""}
                   </option>
                 ),
               )}

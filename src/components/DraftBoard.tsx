@@ -31,6 +31,7 @@ export function DraftBoard({
   watchlistEntries,
   teams,
   myTeamId,
+  draftSlot,
   manualDraftedIds,
   onMarkDrafted,
 }: {
@@ -41,6 +42,8 @@ export function DraftBoard({
   watchlistEntries: WatchlistEntry[];
   teams: TeamInfo[];
   myTeamId: number;
+  /** Real draft slot, or null while it is still unknown. */
+  draftSlot: number | null;
   /** Owned by the page so every panel sees the same available pool. */
   manualDraftedIds: Set<number>;
   onMarkDrafted: (espnId: number) => void;
@@ -141,7 +144,11 @@ export function DraftBoard({
 
       <ScarcityChart remainingByPosition={remainingByPosition} />
 
-      <RoundTargetOverlay players={availablePlayers} teamCount={teams.length || 12} />
+      <RoundTargetOverlay
+        players={availablePlayers}
+        teamCount={teams.length || 12}
+        draftSlot={draftSlot}
+      />
 
       <div className="rounded-xl border border-slate-800 bg-slate-900/80 p-5">
         <h2 className="mb-1 text-lg font-semibold">Best available</h2>

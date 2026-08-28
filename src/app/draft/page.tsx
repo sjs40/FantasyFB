@@ -319,6 +319,7 @@ export default function DraftPage() {
                 watchlistEntries={watchlistEntries}
                 teams={teams}
                 myTeamId={myTeamId}
+                draftSlot={clock.mySlot}
                 manualDraftedIds={manualDraftedIds}
                 onMarkDrafted={markDraftedManually}
               />
