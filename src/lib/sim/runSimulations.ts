@@ -24,7 +24,7 @@ export interface StrategyOutcome {
   sims: number;
   meanPoints: number;
   medianPoints: number;
-  /** 10th and 90th percentile — a strategy's floor and ceiling. */
+  /** 10th and 90th percentile â€” a strategy's floor and ceiling. */
   p10Points: number;
   p90Points: number;
   eliteQbRate: number;
@@ -39,8 +39,12 @@ export interface StrategyOutcome {
   /** For each round (index 0 = round 1), share of picks by position. */
   positionMixByRound: Array<Partial<Record<Position, number>>>;
   meanCounts: Record<Position, number>;
-  /** The most common roster the strategy produced, for a concrete example. */
-  exampleRoster: SimPlayer[];
+  /**
+   * A representative draft: the run whose score sits at the median. Showing
+   * the best run instead would advertise the luckiest board in hundreds of
+   * sims — the one where an elite player implausibly fell to you.
+   */
+  typicalRoster: SimPlayer[];
 }
 
 export interface SimulationResult {
@@ -109,11 +113,11 @@ export function runSimulations({
       QB: 0, RB: 0, WR: 0, TE: 0, DST: 0, K: 0,
     };
 
-    let best: { score: number; roster: SimPlayer[] } | null = null;
+    const runs: Array<{ score: number; roster: SimPlayer[] }> = [];
 
     for (let sim = 0; sim < sims; sim += 1) {
       // Same seed sequence across strategies, so each faces the same set of
-      // opponent behaviours — a paired comparison, not two separate lotteries.
+      // opponent behaviours â€” a paired comparison, not two separate lotteries.
       const rng = makeRng(seed + sim * 7919);
       const { myRoster, myPicks } = simulateDraft({
         players, mySlot, teamCount, rounds, strategy, profileBySlot, rng,
@@ -151,9 +155,7 @@ export function runSimulations({
       if (wrCount >= 3) shapes.wrHeavy += 1;
       if (rbRounds.length === 0) shapes.zeroRb += 1;
 
-      if (!best || score.startingPoints > best.score) {
-        best = { score: score.startingPoints, roster: myRoster };
-      }
+      runs.push({ score: score.startingPoints, roster: myRoster });
     }
 
     const sorted = [...points].sort((a, b) => a - b);
@@ -183,7 +185,12 @@ export function runSimulations({
           total / sims,
         ]),
       ) as Record<Position, number>,
-      exampleRoster: best?.roster ?? [],
+      typicalRoster:
+        runs.length === 0
+          ? []
+          : [...runs].sort((a, b) => a.score - b.score)[
+              Math.floor((runs.length - 1) / 2)
+            ].roster,
     };
   });
 

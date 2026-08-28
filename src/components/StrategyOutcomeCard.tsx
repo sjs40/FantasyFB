@@ -215,12 +215,12 @@ export function StrategyOutcomeCard({
         onClick={() => setShowRoster((previous) => !previous)}
         className="mt-3 font-mono text-[11px] text-slate-400 underline decoration-slate-700 underline-offset-4 hover:text-slate-100"
       >
-        {showRoster ? "Hide" : "Show"} best simulated roster
+        {showRoster ? "Hide" : "Show"} a typical simulated roster
       </button>
 
       {showRoster && (
         <ol className="mt-3 grid gap-1 sm:grid-cols-2">
-          {outcome.exampleRoster.map((player, index) => (
+          {outcome.typicalRoster.map((player, index) => (
             <li
               key={player.espnId}
               className="flex items-baseline gap-2 rounded-sm bg-white/[0.03] px-2 py-1 text-xs"

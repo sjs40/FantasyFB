@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { runSimulations } from "./runSimulations";
+import { scoreRoster } from "./rosterScore";
 import type { SimPlayer, StarterSlots } from "./types";
 import type { Position } from "@/types/player";
 
@@ -103,9 +104,20 @@ describe("runSimulations", () => {
     }
   });
 
-  it("returns an example roster of the right size", () => {
+  it("returns a typical roster of the right size", () => {
     for (const outcome of run().outcomes) {
-      expect(outcome.exampleRoster).toHaveLength(10);
+      expect(outcome.typicalRoster).toHaveLength(10);
+    }
+  });
+
+  it("shows a representative draft rather than the luckiest one", () => {
+    // Scored the same way the percentiles are — best starting lineup, not the
+    // whole roster — so the comparison is like for like. A displayed roster at
+    // the ceiling would advertise an outcome that almost never happens.
+    for (const outcome of run(60).outcomes) {
+      const { startingPoints } = scoreRoster(outcome.typicalRoster, SLOTS);
+      expect(startingPoints).toBeLessThanOrEqual(outcome.p90Points);
+      expect(startingPoints).toBeGreaterThanOrEqual(outcome.p10Points);
     }
   });
 
